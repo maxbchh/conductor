@@ -196,25 +196,27 @@ function renderHistory(){
  $('shiftHistory').innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>Маршрут</th><th>Состав</th><th>Игровое время</th><th>Статус</th><th>Начало</th></tr></thead><tbody>'+rows.map(s=>{const r=db.routes.find(x=>x.id===s.route_id),v=db.vehicles.find(x=>x.id===s.vehicle_id);return '<tr><td>'+esc(r?.name||'—')+'</td><td>'+esc(v?.number||(s.vehicle_label||'—'))+'</td><td>'+esc(s.game_time||'—')+'</td><td><span class="status-tag '+(s.status==='open'?'active':'')+'">'+(s.status==='open'?'Открыт':'Завершён')+'</span></td><td>'+new Date(s.started_at).toLocaleString('ru-RU')+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty-state">Рейсов пока нет</div>';
 }
 function renderTicket(t){if(!t)return;lastTicket=t;renderLatestTicket(t);const universal=t.route_name==='Универсальный талон',custom=t.route_name==='Талон по своей цене';$('ticketPreview').innerHTML='<b>'+(universal?'УНИВЕРСАЛЬНЫЙ ТАЛОН № ':custom?'ТАЛОН № ':'БИЛЕТ № ')+esc(t.ticket_number)+'</b>'+(universal?'<span>Действителен для поездки</span>':custom?'<span>Талон по установленной стоимости</span>':'<span>От: '+esc(t.from_stop)+'</span><span>До: '+esc(t.to_stop)+'</span>')+'<strong>'+money(t.amount)+'</strong>'}
+function centerTicketText(value,width=30){const s=String(value||'');return s.length>=width?s:' '.repeat(Math.floor((width-s.length)/2))+s}
+function latestTicketCopyText(t=lastTicket){
+ if(!t)return '';
+ const universal=t.route_name==='Универсальный талон',custom=t.route_name==='Талон по своей цене';
+ const title=universal?'УНИВЕРСАЛЬНЫЙ ТАЛОН':custom?'ТАЛОН':'БИЛЕТ';
+ const org='КОНДУКТОР';
+ const amount=Number(t.amount||0).toFixed(2);
+ const lines=[centerTicketText(org),centerTicketText(title+' № '+t.ticket_number),'------------------------------'];
+ if(!universal&&!custom){
+  if(t.route_name)lines.push('Маршрут: '+t.route_name);
+  lines.push((t.from_stop||'—')+' → '+(t.to_stop||'—'));
+ }else lines.push(universal?'Действителен для поездки':'Талон по своей цене');
+ if(t.fare_type)lines.push('Тариф: '+t.fare_type);
+ lines.push('СУММА: '+amount+' BYN','------------------------------',t.issued_at?new Date(t.issued_at).toLocaleString('ru-RU'):new Date().toLocaleString('ru-RU'));
+ return lines.join('\\n');
+}
 function renderLatestTicket(t=lastTicket){
  const content=$('latestTicketContent'),copy=$('copyLatestTicket');if(!content)return;
- if(!t){content.innerHTML='<div class="empty-state">Пока нет купленных билетов. После покупки билет автоматически появится здесь.</div>';if(copy)copy.disabled=true;return}
- const universal=t.route_name==='Универсальный талон',custom=t.route_name==='Талон по своей цене';
- const title=universal?'УНИВЕРСАЛЬНЫЙ ТАЛОН № ':custom?'ТАЛОН № ':'БИЛЕТ № ';
- const date=t.issued_at?new Date(t.issued_at).toLocaleString('ru-RU'):'—';
- content.innerHTML='<div class="latest-ticket-paper"><div class="latest-ticket-top"><span>ПОСЛЕДНЯЯ ПОКУПКА</span><b>'+esc(title+String(t.ticket_number))+'</b></div><strong class="latest-ticket-amount">'+money(t.amount)+'</strong><div class="latest-ticket-details">'+(universal?'<div><small>Тип</small><b>Универсальный талон</b></div>':custom?'<div><small>Тип</small><b>Талон по своей цене</b></div>':'<div><small>Маршрут</small><b>'+esc(t.route_name||'—')+'</b></div><div><small>Откуда</small><b>'+esc(t.from_stop||'—')+'</b></div><div><small>Куда</small><b>'+esc(t.to_stop||'—')+'</b></div>')+'<div><small>Тариф</small><b>'+esc(t.fare_type||'—')+'</b></div><div><small>Оплата</small><b>'+(t.payment_method==='card'?'Виртуальная карта':'Наличные')+'</b></div><div><small>Дата покупки</small><b>'+esc(date)+'</b></div>'+(t.game_time?'<div><small>Игровое время</small><b>'+esc(t.game_time)+'</b></div>':'')+'</div></div>';
+ if(!t){content.innerHTML='<div class="empty-state">После покупки билет появится здесь автоматически.</div>';if(copy)copy.disabled=true;return}
+ content.innerHTML='<pre class="mini-ticket-preview">'+esc(latestTicketCopyText(t))+'</pre>';
  if(copy)copy.disabled=false;
-}
-function latestTicketCopyText(t){
- const universal=t.route_name==='Универсальный талон',custom=t.route_name==='Талон по своей цене';
- return [(universal?'УНИВЕРСАЛЬНЫЙ ТАЛОН № ':custom?'ТАЛОН № ':'БИЛЕТ № ')+t.ticket_number,
-  !universal&&!custom?'Маршрут: '+(t.route_name||'—'):null,
-  !universal&&!custom?'Откуда: '+(t.from_stop||'—'):null,
-  !universal&&!custom?'Куда: '+(t.to_stop||'—'):null,
-  'Тариф: '+(t.fare_type||'—'),'Сумма: '+money(t.amount),
-  'Оплата: '+(t.payment_method==='card'?'Виртуальная карта':'Наличные'),
-  'Дата: '+(t.issued_at?new Date(t.issued_at).toLocaleString('ru-RU'):'—'),
-  t.game_time?'Игровое время: '+t.game_time:null].filter(Boolean).join('\n');
 }
 async function copyLatestTicket(){
  if(!lastTicket){toast('Пока нет купленного билета','error');return}
@@ -222,7 +224,7 @@ async function copyLatestTicket(){
  try{
   if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(value);
   else{const field=document.createElement('textarea');field.value=value;field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();const ok=document.execCommand('copy');field.remove();if(!ok)throw new Error('Браузер не разрешил копирование')}
-  toast('Билет № '+lastTicket.ticket_number+' скопирован','success');
+  toast('Короткий билет скопирован — вставь его в Fun Print','success');
  }catch(e){toast('Не удалось скопировать билет: '+(e.message||'ошибка буфера обмена'),'error')}
 }
 function ticketPrint(tickets){
