@@ -297,7 +297,7 @@ async function completeSale(x,method,received,cardId){
   }else{
    const q=await client.from('conductor_tickets').insert(rows).select('*');if(q.error)throw q.error;data=q.data;
   }
-  db.tickets.push(...data);lastTickets=data;renderTicket(data[0]);closeModal();renderStats();renderTickets();renderCards();
+  db.tickets.push(...data);lastTickets=data;renderTicket(data[data.length-1]);closeModal();renderStats();renderTickets();renderCards();
   toast(method==='card'?'Оплата прошла · билет № '+data[0].ticket_number:'Оплата принята · билет № '+data[0].ticket_number,'success');
  }catch(e){console.error(e);button.disabled=false;button.textContent=method==='cash'?'Наличными':'Оплатить картой';toast('Оплата не прошла: '+(e.message||'ошибка базы'),'error')}
 }
@@ -467,7 +467,7 @@ async function loadData(){
   client.from('conductor_cash_shifts').select('*').order('started_at',{ascending:false}).limit(100),
   client.from('conductor_news').select('*').order('published_at',{ascending:false}).limit(200),
    client.from('conductor_game_clock').select('*').eq('id','main').maybeSingle(),
-   client.from('conductor_tickets').select('*').eq('source','site').order('issued_at',{ascending:false}).limit(1).maybeSingle(),
+   client.from('conductor_tickets').select('*').eq('source','site').is('archived_at',null).order('ticket_number',{ascending:false}).limit(1).maybeSingle(),
   ]);
  for(const [label,x] of [['маршруты',r],['подвижной состав',v],['водительские смены',s],['расписания',sch],['виртуальные карты',cards],['история виртуального банка',cardTransactions],['кассовые смены',cs],['городские новости',news],['игровые часы',gc],['последний билет',latest]])if(x.error)throw new Error(label+': '+x.error.message+' · '+(x.error.code||'без кода'));
  db={routes:(r.data||[]).filter(x=>x.city==='Тверь'),vehicles:(v.data||[]).filter(x=>x.city==='Тверь'),shifts:s.data||[],tickets:t||[],schedules:sch.data||[],cards:cards.data||[],cardTransactions:cardTransactions.data||[],cashShifts:cs.data||[],news:news.data||[]};
