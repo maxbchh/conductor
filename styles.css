@@ -294,3 +294,9 @@ main{min-width:0}
 .latest-ticket-copy{width:100%;margin-top:16px}
 .latest-ticket-copy:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:520px){.latest-ticket-panel{padding:15px}.latest-ticket-paper{padding:16px}.latest-ticket-details{grid-template-columns:1fr 1fr}.latest-ticket-top{align-items:flex-start;flex-direction:column}}
+
+/* Короткий текстовый чек для мини-принтера */
+.latest-ticket-panel{max-width:560px;margin:0 auto}
+.mini-ticket-preview{width:58mm;max-width:100%;margin:0 auto;padding:4mm 3mm;background:#fff;color:#000;border:1px dashed #c5ceda;border-radius:3px;white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.2 "Courier New",monospace;box-shadow:0 6px 20px rgba(0,0,0,.09)}
+.latest-ticket-copy{width:100%;margin-top:16px}
+.latest-ticket-copy:disabled{opacity:.45;cursor:not-allowed}
