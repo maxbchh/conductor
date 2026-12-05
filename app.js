@@ -305,7 +305,9 @@ async function completeSale(x,method,received,cardId){
   }else{
    const q=await client.from('conductor_tickets').insert(rows).select('*');if(q.error)throw q.error;data=q.data;
   }
-  db.tickets.push(...data);lastTickets=data;renderTicket(data[data.length-1]);closeModal();renderStats();renderTickets();renderCards();
+  db.tickets.push(...data);lastTickets=data;renderTicket(data[data.length-1]);  try{const receiptText=latestTicketCopyText(data[data.length-1]);if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(receiptText);else{const field=document.createElement('textarea');field.value=receiptText;field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();document.execCommand('copy');field.remove()}}catch(copyError){console.warn('Автокопирование чека недоступно:',copyError)}
+  window.dispatchEvent(new CustomEvent('conductor:ticket-issued',{detail:{ticket:data[data.length-1],text:latestTicketCopyText(data[data.length-1])}}));
+closeModal();renderStats();renderTickets();renderCards();
   toast(method==='card'?'Оплата прошла · билет № '+data[0].ticket_number:'Оплата принята · билет № '+data[0].ticket_number,'success');
  }catch(e){console.error(e);button.disabled=false;button.textContent=method==='cash'?'Наличными':'Оплатить картой';toast('Оплата не прошла: '+(e.message||'ошибка базы'),'error')}
 }
@@ -484,6 +486,30 @@ async function loadData(){
  setCloud('База синхронизирована','ok');renderAll();renderGameClock();
 }
 function startRealtime(){if(realtimeChannel)return;realtimeChannel=client.channel('conductor-live-sync').on('postgres_changes',{event:'*',schema:'public'},payload=>{if(!String(payload.table||'').startsWith('conductor_')||realtimeLoading)return;clearTimeout(realtimeRefreshTimer);realtimeRefreshTimer=setTimeout(async()=>{if(realtimeLoading)return;realtimeLoading=true;try{await loadData()}catch(e){console.error('Realtime refresh failed',e);setCloud('Ошибка синхронизации','error')}finally{realtimeLoading=false}},350)}).subscribe((status,error)=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.error('Conductor Realtime:',status,error)});}
+
+window.ConductorBeta = {
+ getData(){return {routes:db.routes.filter(r=>!r.archived_at),cashShift:currentCashShift,cards:db.cards,currentShift};},
+ toast,
+ openReport(){const rows=db.tickets.filter(t=>!t.archived_at);const total=rows.reduce((n,t)=>n+Number(t.amount||0),0);showModal('<p class="eyebrow">КАССОВЫЙ ОТЧЁТ</p><h2>Продажи</h2><div class="fare-summary"><div><small>Билетов</small><b>'+rows.length+'</b></div><div><small>Наличные</small><b>'+money(rows.filter(t=>t.payment_method==='cash').reduce((n,t)=>n+Number(t.amount||0),0))+'</b></div><div class="sum"><small>Общая сумма</small><b>'+money(total)+'</b></div></div><p class="hint">Данные взяты из общей базы Conductor.</p>')},
+ async sell(config){
+  if(!currentCashShift){toast('Сначала открой кассовую смену в обычной вкладке «Касса»','error');return false}
+  const qty=Math.max(1,Math.min(20,Math.floor(Number(config.qty)||1))),mult=Number(config.mult||1);
+  let x;
+  if(config.kind==='route'){
+   const r=db.routes.find(z=>z.id===config.routeId&&!z.archived_at),a=Number(config.from),b=Number(config.to);
+   if(!r||!Number.isInteger(a)||!Number.isInteger(b)||b<=a||b>=r.stops.length){toast('Проверь маршрут и остановки','error');return false}
+   const stops=b-a,per=Number(r.fare_per_stop||0),total=Number((stops*per*mult*qty).toFixed(2));
+   x={valid:true,r,a,b,stops,mult,per,qty,total,name:r.name};
+  }else{
+   const price=Number(config.price||1.33),name=String(config.name||'Универсальный талон');
+   if(!Number.isFinite(price)||price<=0){toast('Некорректная стоимость','error');return false}
+   x={valid:true,universal:config.kind==='universal',custom:config.kind==='custom',product:config.kind==='product'?{name}:null,r:{id:null,name,stops:[name,name]},a:0,b:1,stops:1,mult:1,per:price,qty,total:Number((price*qty).toFixed(2)),name};
+  }
+  openVoucherPayment(x);return true;
+ },
+ getTicketText(t){return latestTicketCopyText(t)}
+};
+
 function nav(tab){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+tab))}
 function init(){
  $('realClock').textContent=new Date().toLocaleTimeString('ru-RU');renderGameClock();setInterval(()=>{$('realClock').textContent=new Date().toLocaleTimeString('ru-RU');renderGameClock()},1000);
