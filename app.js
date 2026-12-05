@@ -285,7 +285,7 @@ async function openPayment(){
  $('payCard').onclick=()=>{const id=$('cardForPayment').value;if(!id){toast('Создай или выбери виртуальную карту','error');return}completeSale(x,'card',x.total,id)};
 }
 async function completeSale(x,method,received,cardId){
- const button=method==='cash'?$('payCash'):$('payCard');button.disabled=true;button.textContent='Проверка оплаты…';
+ const betaMode=!!window.__betaPaymentActive;const button=betaMode?(method==='cash'?$('betaPayCash'):$ ('betaPayCard')):(method==='cash'?$ ('payCash'):$ ('payCard'));button.disabled=true;button.textContent='Проверка оплаты…';
  try{
   const fareName=x.product?(String(x.product.name||'').trim()||'Талон'):x.mult===.5?'Льготный':x.mult===.75?'Школьный':'Полный';
   const standalone=!!(x.universal||x.custom||x.product);
@@ -307,9 +307,9 @@ async function completeSale(x,method,received,cardId){
   }
   db.tickets.push(...data);lastTickets=data;renderTicket(data[data.length-1]);  try{const receiptText=latestTicketCopyText(data[data.length-1]);if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(receiptText);else{const field=document.createElement('textarea');field.value=receiptText;field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();document.execCommand('copy');field.remove()}}catch(copyError){console.warn('Автокопирование чека недоступно:',copyError)}
   window.dispatchEvent(new CustomEvent('conductor:ticket-issued',{detail:{ticket:data[data.length-1],text:latestTicketCopyText(data[data.length-1])}}));
-closeModal();renderStats();renderTickets();renderCards();
+if(betaMode){const panel=$('beta-payment');if(panel){panel.hidden=true;panel.innerHTML=''}window.__betaPaymentActive=false;betaPaymentTicket=null}else closeModal();renderStats();renderTickets();renderCards();
   toast(method==='card'?'Оплата прошла · билет № '+data[0].ticket_number:'Оплата принята · билет № '+data[0].ticket_number,'success');
- }catch(e){console.error(e);button.disabled=false;button.textContent=method==='cash'?'Наличными':'Оплатить картой';toast('Оплата не прошла: '+(e.message||'ошибка базы'),'error')}
+ }catch(e){console.error(e);button.disabled=false;button.textContent=betaMode?(method==='cash'?'НАЛИЧНЫЕ':'КАРТА'):(method==='cash'?'Наличными':'Оплатить картой');toast('Оплата не прошла: '+(e.message||'ошибка базы'),'error')}
 }
 function openVehicleEditor(v){
  const edit=!!v;
@@ -487,6 +487,22 @@ async function loadData(){
 }
 function startRealtime(){if(realtimeChannel)return;realtimeChannel=client.channel('conductor-live-sync').on('postgres_changes',{event:'*',schema:'public'},payload=>{if(!String(payload.table||'').startsWith('conductor_')||realtimeLoading)return;clearTimeout(realtimeRefreshTimer);realtimeRefreshTimer=setTimeout(async()=>{if(realtimeLoading)return;realtimeLoading=true;try{await loadData()}catch(e){console.error('Realtime refresh failed',e);setCloud('Ошибка синхронизации','error')}finally{realtimeLoading=false}},350)}).subscribe((status,error)=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.error('Conductor Realtime:',status,error)});}
 
+
+let betaPaymentTicket=null;
+function openBetaVoucherPayment(x){
+ betaPaymentTicket=x;
+ const panel=$('beta-payment');if(!panel)return;
+ const cards=db.cards.map((c,i)=>'<option value="'+esc(c.id)+'" '+(i===0?'selected':'')+'>'+esc(c.holder)+' · '+money(c.balance)+'</option>').join('');
+ panel.innerHTML='<p class="eyebrow">ОПЛАТА · КАССОВЫЙ АППАРАТ</p><h3>'+esc(x.name)+'</h3><div class="beta-payment-total">'+money(x.total)+'</div><label class="field"><span>Получено наличными</span><input id="betaCashReceived" type="number" min="'+x.total+'" step=".01" value="'+x.total.toFixed(2)+'"></label><div class="beta-payment-quick">'+[1,2,3,4,5,6,7,8,9,10,15,20,25,30,35,40,45,50].map(n=>'<button type="button" data-beta-cash="'+n+'">'+n+'</button>').join('')+'</div><label class="field"><span>Виртуальная карта</span><select id="betaCardForPayment">'+(cards||'<option value="">Нет сохранённых карт</option>')+'</select></label><div class="beta-payment-summary"><span>Сдача</span><b id="betaChangeValue">0,00 BYN</b></div><div class="beta-payment-actions"><button id="betaPayCash" class="primary-btn">НАЛИЧНЫЕ</button><button id="betaPayCard" class="secondary-btn" '+(cards?'':'disabled')+'>КАРТА</button></div><button id="betaPaymentCancel" class="beta-cancel" type="button">ОТМЕНА</button>';
+ panel.hidden=false;window.__betaPaymentActive=true;
+ const input=$('betaCashReceived'),change=()=>{$('betaChangeValue').textContent=money(Math.max(0,(Number(input.value)||0)-x.total))};
+ input.addEventListener('input',change);
+ panel.querySelectorAll('[data-beta-cash]').forEach(b=>b.addEventListener('click',()=>{input.value=Number(b.dataset.betaCash).toFixed(2);change()}));
+ $('betaPayCash').onclick=()=>{const received=Number(input.value)||0;if(received+0.00001<x.total){toast('Недостаточно наличных','error');return}completeSale(x,'cash',received,null)};
+ $('betaPayCard').onclick=()=>{const id=$('betaCardForPayment').value;if(!id){toast('Создай виртуальную карту','error');return}completeSale(x,'card',x.total,id)};
+ $('betaPaymentCancel').onclick=()=>{panel.hidden=true;panel.innerHTML='';window.__betaPaymentActive=false;betaPaymentTicket=null;toast('Оплата отменена','info')};
+}
+
 window.ConductorBeta = {
  getData(){return {routes:db.routes.filter(r=>!r.archived_at),cashShift:currentCashShift,cards:db.cards,currentShift};},
  toast,
@@ -505,7 +521,7 @@ window.ConductorBeta = {
    if(!Number.isFinite(price)||price<=0){toast('Некорректная стоимость','error');return false}
    x={valid:true,universal:config.kind==='universal',custom:config.kind==='custom',product:config.kind==='product'?{name}:null,r:{id:null,name,stops:[name,name]},a:0,b:1,stops:1,mult:1,per:price,qty,total:Number((price*qty).toFixed(2)),name};
   }
-  openVoucherPayment(x);return true;
+  openBetaVoucherPayment(x);return true;
  },
  getTicketText(t){return latestTicketCopyText(t)}
 };
