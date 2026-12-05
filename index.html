@@ -9,6 +9,7 @@
 <script src="https://unpkg.com/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script defer src="./app.js?v=qr-scanner-jsqr-inversion-2"></script>
+<script defer src="./beta.js?v=beta-cash-device-1"></script>
 </head>
 <body>
 <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
@@ -103,6 +104,39 @@
 <div id="db-tickets" class="db-view glass panel"><div class="panel-head"><div><p class="eyebrow">ИСТОРИЯ ПРОДАЖ</p><h2>База билетов</h2></div><span class="step-pill" id="ticketCount">0 билетов</span></div><div id="ticketsList" class="table-wrap"></div></div>
  <div class="glass panel"><div class="panel-head"><div><p class="eyebrow">ВОССТАНОВЛЕНИЕ</p><h2>Архив удалённых записей</h2></div></div><div id="archiveList"></div></div>
 </section>
+
+<section id="view-cash-beta" class="view beta-view">
+ <div class="page-heading"><div><p class="eyebrow">ЭКСПЕРИМЕНТАЛЬНЫЙ РЕЖИМ</p><h1>Кондукторская касса · БЕТА</h1><p class="muted">Интерактивная модель аппарата с экраном, клавиатурой и чековым принтером</p></div><span class="context-chip">Тестовый интерфейс</span></div>
+ <div class="beta-workspace">
+  <div class="beta-device-wrap">
+   <div class="beta-device" id="betaDevice">
+    <div class="beta-left">
+     <div class="beta-lcd"><div class="beta-lcd-glass"><div class="beta-lcd-top"><span id="betaMode">ГОТОВ</span><span id="betaClock">00:00</span></div><div class="beta-lcd-main" id="betaDisplay">ВЫБЕРИТЕ ОПЕРАЦИЮ</div><div class="beta-lcd-bottom" id="betaSubDisplay">КАССА КОНДУКТОРА</div></div></div>
+     <div class="beta-keys" id="betaKeys">
+      <button class="bk red" data-action="power">ВКЛ / СБРОС</button><button class="bk" data-action="menu">МЕНЮ</button><button class="bk" data-action="report">ОТЧЁТ</button><button class="bk arrow" data-action="up">↑</button><button class="bk round" data-action="register">РЕГИСТР ОПЛАТЫ</button>
+      <button class="bk dark" data-action="route">РЕЙС</button><button class="bk num" data-digit="1">1<small>.,?!</small></button><button class="bk num" data-digit="2">2<small>АБВГ</small></button><button class="bk num" data-digit="3">3<small>ДЕЖЗ</small></button><button class="bk round" data-action="cash">БАГАЖ</button>
+      <button class="bk dark" data-action="trip">ПОЕЗДКА</button><button class="bk num" data-digit="4">4<small>ИЙКЛ</small></button><button class="bk num" data-digit="5">5<small>МНОП</small></button><button class="bk num" data-digit="6">6<small>РСТУ</small></button><button class="bk round" data-action="discount">СКИДКА</button>
+      <button class="bk dark" data-action="output">ВЫДАЧА</button><button class="bk num" data-digit="7">7<small>ФХЦЧ</small></button><button class="bk num" data-digit="8">8<small>ШЩЪЫ</small></button><button class="bk num" data-digit="9">9<small>ЬЭЮЯ</small></button><button class="bk round" data-action="full">ПОЛНЫЙ</button>
+      <button class="bk red" data-action="cancel">ОТМЕНА</button><button class="bk num" data-digit="0">0</button><button class="bk num" data-action="decimal">,</button><button class="bk dark" data-action="confirm">СДАЧА</button><button class="bk red round" data-action="pay">ИТОГ</button>
+     </div>
+    </div>
+    <div class="beta-printer">
+     <div class="beta-paper-window"><div class="beta-paper-roll" id="betaPaper"><div class="beta-paper-brand">КОНДУКТОР</div><div class="beta-paper-empty">ЧЕКОВАЯ ЛЕНТА<br>ГОТОВА К ПЕЧАТИ</div></div></div>
+     <div class="beta-paper-lip"></div><div class="beta-paper-slot"></div>
+     <button class="beta-tear" id="betaTear" type="button" disabled aria-label="Оторвать чек"></button>
+    </div>
+   </div>
+   <div class="beta-device-caption">БЕЛОРУССКИЙ КОНДУКТОРСКИЙ АППАРАТ · БЕТА-МОДЕЛЬ</div>
+  </div>
+  <aside class="beta-side">
+   <div class="glass panel beta-status"><p class="eyebrow">СОСТОЯНИЕ АППАРАТА</p><h2 id="betaStatus">Ожидание команды</h2><p class="muted" id="betaHint">Нажми «РЕЙС», чтобы выбрать маршрут и остановки.</p><div class="beta-quick"><button class="secondary-btn" data-action="route">Выбрать рейс</button><button class="secondary-btn" data-action="report">Отчёт</button></div></div>
+   <div class="glass panel beta-settings"><p class="eyebrow">ПАРАМЕТРЫ ПРОДАЖИ</p><label class="field"><span>Маршрут</span><select id="betaRoute"></select></label><div class="field-grid"><label class="field"><span>Откуда</span><select id="betaFrom"></select></label><label class="field"><span>Куда</span><select id="betaTo"></select></label></div><div class="field-grid"><label class="field"><span>Тариф</span><select id="betaFare"><option value="1">Полный</option><option value=".5">Льготный</option><option value=".75">Школьный</option></select></label><label class="field"><span>Количество</span><input id="betaQty" type="number" min="1" max="20" value="1"></label></div><div class="beta-total"><small>К ОПЛАТЕ</small><b id="betaTotal">0,00 BYN</b></div><button class="primary-btn" id="betaStartSale" type="button">Оформить билет</button><button class="secondary-btn" id="betaUniversal" type="button">Универсальный талон</button><label class="field"><span>Своя стоимость (BYN)</span><input id="betaCustomPrice" type="number" min=".01" step=".01" placeholder="1,50"></label><button class="secondary-btn" id="betaCustom" type="button">Продать по своей цене</button>
+    <p class="hint">Для настоящей записи продажи нужна открытая кассовая смена в обычном разделе «Касса».</p>
+   </div>
+  </aside>
+ </div>
+</section>
+
 </main>
 <div id="modalLayer" class="modal-layer" aria-hidden="true"><div class="modal glass"><button id="modalClose" class="modal-close" type="button">×</button><div id="modalContent"></div></div></div>
 <div id="toast" class="toast"></div>
