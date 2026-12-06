@@ -78,8 +78,8 @@ function updateSaleStops(){
 }
 function updateFare(){
  const r=activeRoute(),a=Number($('saleFrom').value),b=Number($('saleTo').value),start=currentShift?Number(currentShift.current_stop_index||0):a,end=currentShift&&currentShift.end_stop_index!=null?Number(currentShift.end_stop_index):(r?.stops?.length||0)-1,valid=!!currentCashShift&&!!r&&!r.archived_at&&Number.isInteger(a)&&Number.isInteger(b)&&a===start&&b>a&&b<=end;
- const stops=valid?b-a:0,per=Number(r?.fare_per_stop||0),mult=Number($('saleFare').value||1),qty=Math.max(1,Math.min(20,Number($('saleQty').value)||1));
- const total=stops*per*mult*qty;
+ const stops=valid?b-a:0,segments=Array.isArray(r?.segment_fares)?r.segment_fares:[],segmentTotal=valid&&segments.length>=b?segments.slice(a,b).reduce((sum,v)=>sum+Number(v||0),0):stops*Number(r?.fare_per_stop||0),per=stops?segmentTotal/stops:Number(r?.fare_per_stop||0),mult=Number($('saleFare').value||1),qty=Math.max(1,Math.min(20,Number($('saleQty').value)||1));
+ const total=segmentTotal*mult*qty;
  $('stopCount').textContent=valid?stops:'—';$('farePerStop').textContent=r?money(per):'—';$('saleTotal').textContent=money(total);
  return {r,a,b,stops,per,mult,qty,total,valid};
 }
@@ -289,7 +289,7 @@ async function completeSale(x,method,received,cardId){
  try{
   const fareName=x.product?(String(x.product.name||'').trim()||'Талон'):x.mult===.5?'Льготный':x.mult===.75?'Школьный':'Полный';
   const standalone=!!(x.universal||x.custom||x.product);
-  const rows=Array.from({length:x.qty},()=>({shift_id:currentShift?.id||null,cash_shift_id:currentCashShift.id,route_id:standalone?null:x.r.id,route_name:standalone?x.name:x.r.name,from_stop:standalone?x.name:x.r.stops[x.a],to_stop:standalone?x.name:x.r.stops[x.b],stop_count:standalone?1:x.stops,fare_type:fareName,fare_multiplier:x.mult,fare_per_stop:x.per,amount:Number((x.product?x.total:x.stops*x.per*x.mult).toFixed(2)),payment_method:method,cash_received:method==='cash'?received/x.qty:x.total/x.qty,change_due:method==='cash'?Math.max(0,received-x.total)/x.qty:0,game_time:formatGameDateTime(getGameClockMs()),card_id:cardId}));
+  const rows=Array.from({length:x.qty},()=>({shift_id:currentShift?.id||null,cash_shift_id:currentCashShift.id,route_id:standalone?null:x.r.id,route_name:standalone?x.name:x.r.name,from_stop:standalone?x.name:x.r.stops[x.a],to_stop:standalone?x.name:x.r.stops[x.b],stop_count:standalone?1:x.stops,fare_type:fareName,fare_multiplier:x.mult,fare_per_stop:x.per,amount:Number((x.total/x.qty).toFixed(2)),payment_method:method,cash_received:method==='cash'?received/x.qty:x.total/x.qty,change_due:method==='cash'?Math.max(0,received-x.total)/x.qty:0,game_time:formatGameDateTime(getGameClockMs()),card_id:cardId}));
   let data;
   if(method==='card'){
    const charge=await client.rpc('conductor_charge_virtual_card',{p_card_id:cardId,p_ticket_rows:rows});
@@ -516,8 +516,9 @@ window.ConductorBeta = {
   if(config.kind==='route'){
    const r=db.routes.find(z=>z.id===config.routeId&&!z.archived_at),a=Number(config.from),b=Number(config.to);
    if(!r||!Number.isInteger(a)||!Number.isInteger(b)||b<=a||b>=r.stops.length){toast('Проверь номера посадки и высадки','error');return null}
-   const stops=b-a,per=Number(r.fare_per_stop||0),total=Number((stops*per*mult*qty).toFixed(2));
-   x={valid:true,r,a,b,stops,mult,per,qty,total,name:r.name};
+   const stops=b-a,segments=Array.isArray(r.segment_fares)?r.segment_fares:[],segmentTotal=segments.length>=b?segments.slice(a,b).reduce((sum,v)=>sum+Number(v||0),0):stops*Number(r.fare_per_stop||0),per=stops?segmentTotal/stops:0,total=Number((segmentTotal*mult*qty).toFixed(2));
+   if(!config.trialPrinted){toast('Сначала напечатай пробный билет со списком остановок','error');return null}
+   x={valid:true,r,a,b,stops,mult,per,qty,total,name:r.name,segmentTotal};
   }else{
    const price=Number(config.price||1.33),name=String(config.name||'Универсальный талон');
    if(!Number.isFinite(price)||price<=0){toast('Некорректная стоимость','error');return null}
