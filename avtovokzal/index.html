@@ -1233,6 +1233,11 @@ body.fs .board-scroll,#fsRoot:fullscreen .board-scroll{
   .drift{animation:none}
   *{transition-duration:.01ms !important}
 }
+
+/* Встраивание в Conductor: компактное размещение табло в пределах экрана */
+html,body{min-height:100%;height:100%}
+main{padding:82px 12px 12px;gap:10px}
+@media(max-width:700px){main{padding:112px 8px 10px;gap:8px}}
 </style>
 </head>
 <body>
