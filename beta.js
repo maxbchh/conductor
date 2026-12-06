@@ -23,9 +23,16 @@ async function copyText(value){
 function moveSelect(id,delta){const el=$(id);if(!el||!el.options.length)return;el.selectedIndex=Math.max(0,Math.min(el.options.length-1,el.selectedIndex+delta));el.dispatchEvent(new Event('change',{bubbles:true}))}
 function handleKeyboard(e){
  if(e.ctrlKey||e.altKey||e.metaKey)return;
+ const payment=$('beta-payment'),paying=payment&&!payment.hidden;
+ if(paying){
+  if(e.key==='Enter'){e.preventDefault();$('betaPayCash')?.click();return}
+  if(e.key==='F10'){e.preventDefault();$('betaPayCard')?.click();return}
+  if(e.key==='Escape'){e.preventDefault();$('betaPaymentCancel')?.click();return}
+  return;
+ }
  const tag=e.target?.tagName?.toLowerCase();
- if(['input','textarea'].includes(tag)&&e.target.id!=='betaCustomPrice')return;
- if(tag==='select')return;
+ if(['input','textarea'].includes(tag)&&e.target.id!=='betaCustomPrice'&&e.key!=='Escape')return;
+ if(tag==='select'&&e.key!=='Escape')return;
  const map={F1:'menu',F2:'route',F3:'report',F4:'register',F5:'discount',F6:'full',F7:'output',F8:'trip',F9:'shift'};
  if(map[e.key]){e.preventDefault();action(map[e.key]);return}
  if(e.key==='Escape'){e.preventDefault();action('cancel');return}
