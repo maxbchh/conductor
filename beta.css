@@ -119,3 +119,16 @@
  .beta-paper-lip{height:22px!important}
  .beta-tear{height:20px!important}
 }
+
+/* Large, readable terminal LCD and keypad; blinking overwrite cursor for stop entry */
+.beta-lcd-main{font-size:clamp(23px,3vw,34px)!important;line-height:1.08!important;letter-spacing:0!important;}
+.beta-lcd-amount{font-size:clamp(38px,4vw,48px)!important;}
+.beta-lcd-top{font-size:11px!important;}
+.beta-lcd-bottom{font-size:13px!important;max-height:30px!important;}
+.beta-keys .bk.num{font-size:clamp(23px,2.2vw,29px)!important;font-weight:900!important;}
+.beta-keys .bk.num small{font-size:7px!important;}
+.beta-lcd-digit{display:inline-block;min-width:.64em;text-align:center;}
+.beta-lcd-cursor{background:#33250d;color:#e3c77f;outline:1px solid #33250d;animation:beta-cursor-blink .85s steps(1,end) infinite;}
+.beta-lcd-arrow{padding:0 .12em;}
+@keyframes beta-cursor-blink{0%,48%{opacity:1}49%,100%{opacity:.18}}
+@media(max-width:560px){.beta-lcd-main{font-size:clamp(20px,5vw,27px)!important}.beta-lcd-amount{font-size:34px!important}.beta-keys .bk.num{font-size:22px!important}.beta-lcd-bottom{font-size:11px!important}}
