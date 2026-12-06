@@ -10,7 +10,7 @@
 <script src="https://unpkg.com/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script defer src="./app.js?v=cash-shift-receipt-20261206"></script>
-<script defer src="./beta.js?v=overwrite-cursor-20261206"></script>
+<script defer src="./beta.js?v=qr-terminal-20261206"></script>
 </head>
 <body>
 <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
@@ -135,7 +135,7 @@
      <button class="beta-copy-stops" id="betaCopyStops" type="button" disabled>КОПИРОВАТЬ ЧЕК</button>
     </div>
    </div>
-   <div class="beta-device-caption">Клавиши: Enter — итог · Esc — отмена · R — рейс · B — посадка · V — высадка · M — меню · P — оплата · ← → — курсор · Insert — в начало</div>
+   <div class="beta-device-caption"><button id="betaScanQr" class="secondary-btn compact" type="button">📷 Сканировать QR-товар</button> Клавиши: Enter — итог · Esc — отмена · R — рейс · B — посадка · V — высадка · M — меню · P — оплата · ← → — курсор · Insert — в начало</div>
   </div>
  </div>
  </section>
