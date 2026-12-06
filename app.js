@@ -318,110 +318,73 @@ function openVehicleEditor(v){
  $('saveVehicle').onclick=async()=>{const payload={number:$('vNumber').value.trim(),model:$('vModel').value.trim(),city:'Тверь',status:$('vStatus').value,build_date:$('vDate').value||null,routes:$('vRoutes').value.split(',').map(s=>s.trim()).filter(Boolean),note:$('vNote').value.trim()};if(!payload.number||!payload.model){toast('Заполни номер и модель','error');return}try{const q=edit?await client.from('conductor_vehicles').update(payload).eq('id',v.id).select().single():await client.from('conductor_vehicles').insert({...payload,id:uid('vehicle'),previous_status:payload.status}).select().single();if(q.error)throw q.error;if(edit)db.vehicles=db.vehicles.map(x=>x.id===v.id?q.data:x);else db.vehicles.push(q.data);closeModal();renderAll();toast('Подвижной состав сохранён','success')}catch(e){toast('Ошибка сохранения: '+e.message,'error')}};
 }
 function openRouteEditor(r){
- const edit=!!r;
- const suffix=' (обратный)';
- const pairId=r?.pair_id||null;
+ const edit=!!r,suffix=' (обратный)',pairId=r?.pair_id||null;
  const other=edit&&pairId?db.routes.find(x=>x.id!==r.id&&x.pair_id===pairId&&!x.archived_at):null;
  const isReturn=!!(r&&(r.direction==='return'||String(r.name||'').toLowerCase().endsWith(suffix)));
  const baseName=(r?.name||'').replace(/\s*\(обратный\)$/i,'').trim();
- const primaryStops=(r?.stops||[]);
- const reverseStops=other?.stops||(r?([...primaryStops].reverse()):[]);
- const hasReverse=!!other;
+ const primaryStops=(r?.stops||[]),reverseStops=other?.stops||(r?[...primaryStops].reverse():[]);
+ const hasReverse=!!other,defaultFare=Number(r?.fare_per_stop??.5);
+ const initialPrimary=Array.isArray(r?.segment_fares)&&r.segment_fares.length===Math.max(0,primaryStops.length-1)?r.segment_fares:primaryStops.slice(1).map(()=>defaultFare);
+ const initialReverse=Array.isArray(other?.segment_fares)&&other.segment_fares.length===Math.max(0,reverseStops.length-1)?other.segment_fares:[...initialPrimary].reverse();
  showModal(
-  '<p class="eyebrow">МАРШРУТНАЯ СЕТЬ</p>'+
-  '<h2>'+(edit?'Изменить маршрут':'Новый маршрут')+'</h2>'+
-  '<div class="field-grid">'+
-   '<label class="field full"><span>Номер / название маршрута</span><input id="rName" value="'+esc(baseName)+'"></label>'+
-   '<label class="field full"><span>Остановки основного направления — по порядку</span><textarea id="rStops" rows="7" placeholder="Вокзал; Центр; Парк">'+esc(primaryStops.join('; '))+'</textarea></label>'+
-   '<label class="field"><span>Цена за одну остановку (BYN)</span><input id="rFare" type="number" min="0" step=".01" value="'+esc(r?.fare_per_stop??.5)+'"></label>'+
-  '</div>'+
+  '<p class="eyebrow">МАРШРУТНАЯ СЕТЬ</p><h2>'+(edit?'Изменить маршрут':'Новый маршрут')+'</h2>'+
+  '<div class="field-grid"><label class="field full"><span>Номер маршрута</span><input id="rName" value="'+esc(baseName)+'"></label>'+
+  '<label class="field full"><span>Остановки направления 01 — по порядку, каждая с новой строки</span><textarea id="rStops" rows="8" placeholder="Вокзал; Центр; Парк">'+esc(primaryStops.join('\n'))+'</textarea></label></div>'+
+  '<div class="route-segment-editor"><div class="route-segment-head"><b>Цены перегонов · направление 01</b><button type="button" id="rRefreshSegments" class="secondary-btn">Обновить остановки</button></div><div id="rSegments"></div></div>'+
   '<div class="route-reverse-option" style="margin-top:14px;padding:13px;border:1px solid var(--line,#dce5f2);border-radius:14px">'+
-   '<label style="display:flex;align-items:center;gap:9px;font-weight:700"><input id="rCreateReverse" type="checkbox" '+(hasReverse?'checked':'')+'> Создать / сохранить обратный маршрут</label>'+
-   '<p class="hint" style="margin:7px 0 0">Обратное направление можно настроить отдельно: добавлять, удалять и переставлять остановки независимо от прямого.</p>'+
-   '<div id="rReverseEditor" style="margin-top:12px;'+(hasReverse?'':'display:none')+'">'+
-    '<label class="field full"><span>Остановки обратного направления — по порядку</span><textarea id="rReverseStops" rows="7" placeholder="Парк; Центр; Вокзал">'+esc(reverseStops.join('; '))+'</textarea></label>'+
-   '</div>'+
-  '</div>'+
-  '<div class="modal-actions" style="display:flex;gap:8px;flex-wrap:wrap">'+
-   '<button id="saveRouteOnly" class="secondary-btn">Сохранить маршрут</button>'+
-   '<button id="saveRoutePair" class="primary-btn">Сохранить маршрут + обратный</button>'+
-  '</div>'
+  '<label style="display:flex;align-items:center;gap:9px;font-weight:700"><input id="rCreateReverse" type="checkbox" '+(hasReverse?'checked':'')+'> Использовать направление 02</label>'+
+  '<div id="rReverseEditor" style="margin-top:12px;'+(hasReverse?'':'display:none')+'"><label class="field full"><span>Остановки направления 02 — по порядку</span><textarea id="rReverseStops" rows="8" placeholder="Парк; Центр; Вокзал">'+esc(reverseStops.join('\n'))+'</textarea></label>'+
+  '<div class="route-segment-editor"><div class="route-segment-head"><b>Цены перегонов · направление 02</b><button type="button" id="rRefreshReverseSegments" class="secondary-btn">Обновить остановки</button></div><div id="rReverseSegments"></div></div></div></div>'+
+  '<p class="hint">Цена задаётся отдельно для каждого перегона между соседними остановками. Стоимость поездки складывается из всех перегонов между посадкой и высадкой.</p>'+
+  '<div class="modal-actions" style="display:flex;gap:8px;flex-wrap:wrap"><button id="saveRouteOnly" class="secondary-btn">Сохранить маршрут</button><button id="saveRoutePair" class="primary-btn">Сохранить маршрут и направление 02</button></div>'
  );
  const reverseToggle=$('rCreateReverse'),reverseEditor=$('rReverseEditor');
+ const renderSegmentRows=(target,stops,fares)=>{const el=$(target);if(!el)return;el.innerHTML=stops.length>1?stops.slice(0,-1).map((stop,i)=>'<div class="route-segment-row"><span><small>'+String(i+1).padStart(2,'0')+' → '+String(i+2).padStart(2,'0')+'</small><b>'+esc(stop)+'</b><small>'+esc(stops[i+1])+'</small></span><label><input type="number" min="0" step=".01" inputmode="decimal" data-segment-fare value="'+Number(fares[i]??defaultFare).toFixed(2)+'"> BYN</label></div>').join(''):'<p class="hint">Добавь минимум две остановки.</p>'};
+ const readFares=target=>[...$(target).querySelectorAll('[data-segment-fare]')].map(x=>Math.max(0,Number(String(x.value).replace(',','.'))||0));
+ const parseStops=id=>$(id).value.split(/[;\n]+/).map(x=>x.trim()).filter(Boolean);
+ renderSegmentRows('rSegments',primaryStops,initialPrimary);renderSegmentRows('rReverseSegments',reverseStops,initialReverse);
+ $('rRefreshSegments').onclick=()=>renderSegmentRows('rSegments',parseStops('rStops'),readFares('rSegments'));
+ $('rRefreshReverseSegments').onclick=()=>renderSegmentRows('rReverseSegments',parseStops('rReverseStops'),readFares('rReverseSegments'));
  reverseToggle.onchange=()=>{reverseEditor.style.display=reverseToggle.checked?'block':'none'};
  async function saveRoute(includeReverse){
-  const stops=$('rStops').value.split(/[;\n]+/).map(s=>s.trim()).filter(Boolean);
-  const reverseList=$('rReverseStops').value.split(/[;\n]+/).map(s=>s.trim()).filter(Boolean);
-  const typedName=$('rName').value.trim();
-  const name=typedName.replace(/\s*\(обратный\)$/i,'').trim();
-  const fare=Math.max(0,Number($('rFare').value)||0);
-  if(!name||stops.length<2){toast('Укажи название маршрута и минимум две остановки','error');return}
-  if(includeReverse&&(!reverseToggle.checked||reverseList.length<2)){
-   toast('Для обратного направления укажи минимум две остановки','error');return;
-  }
-  const selectedDirection=isReturn?'return':'outbound';
-  const selectedName=selectedDirection==='return'?name+suffix:name;
-  const oppositeDirection=selectedDirection==='return'?'outbound':'return';
-  const oppositeName=oppositeDirection==='return'?name+suffix:name;
+  const stops=parseStops('rStops'),reverseList=parseStops('rReverseStops'),typedName=$('rName').value.trim(),name=typedName.replace(/\s*\(обратный\)$/i,'').trim();
+  const primaryFares=readFares('rSegments'),reverseFares=readFares('rReverseSegments');
+  if(!name||stops.length<2){toast('Укажи номер маршрута и минимум две остановки','error');return}
+  if(primaryFares.length!==stops.length-1){toast('Нажми «Обновить остановки» для направления 01','error');return}
+  if(includeReverse&&(!reverseToggle.checked||reverseList.length<2||reverseFares.length!==reverseList.length-1)){toast('Проверь остановки и нажми «Обновить остановки» для направления 02','error');return}
+  const selectedDirection=isReturn?'return':'outbound',selectedName=selectedDirection==='return'?name+suffix:name;
+  const oppositeDirection=selectedDirection==='return'?'outbound':'return',oppositeName=oppositeDirection==='return'?name+suffix:name;
+  const average=fares=>fares.length?Number((fares.reduce((a,b)=>a+b,0)/fares.length).toFixed(2)):defaultFare;
   try{
    let savedRows=[],selectedId=r?.id||uid('route');
-   const payload={id:selectedId,name:selectedName,city:r?.city||'Тверь',stops,fare_per_stop:fare};
+   const payload={id:selectedId,name:selectedName,city:r?.city||'Тверь',stops,segment_fares:primaryFares,fare_per_stop:average(primaryFares)};
    if(edit){
     if(includeReverse){
-     const currentPairId=pairId||uid('route');
-     const reverseId=other?.id||uid('route');
+     const currentPairId=pairId||uid('route'),reverseId=other?.id||uid('route');
      const selectedRow={...payload,pair_id:currentPairId,direction:selectedDirection};
-     const reverseRow={
-      id:reverseId,pair_id:currentPairId,direction:oppositeDirection,
-      name:oppositeName,city:payload.city,stops:reverseList,fare_per_stop:fare
-     };
-     const q=await client.from('conductor_routes').upsert([selectedRow,reverseRow],{onConflict:'id'}).select();
-     if(q.error)throw q.error;
-     savedRows=q.data||[];
+     const reverseRow={id:reverseId,pair_id:currentPairId,direction:oppositeDirection,name:oppositeName,city:payload.city,stops:reverseList,segment_fares:reverseFares,fare_per_stop:average(reverseFares)};
+     const q=await client.from('conductor_routes').upsert([selectedRow,reverseRow],{onConflict:'id'}).select();if(q.error)throw q.error;savedRows=q.data||[];
     }else{
-     const selectedRow={...payload};
-     if(pairId){selectedRow.pair_id=pairId;selectedRow.direction=selectedDirection}
-     const q=await client.from('conductor_routes').update(selectedRow).eq('id',r.id).select();
-     if(q.error)throw q.error;
-     savedRows=q.data||[];
+     const selectedRow={...payload,pair_id:pairId,direction:r?.direction||'outbound'};
+     const q=await client.from('conductor_routes').update(selectedRow).eq('id',r.id).select();if(q.error)throw q.error;savedRows=q.data||[];
     }
    }else if(includeReverse){
     const newPairId=uid('route'),reverseId=uid('route');
-    const rows=[
-     {...payload,id:newPairId,pair_id:newPairId,direction:'outbound',name},
-     {id:reverseId,pair_id:newPairId,direction:'return',name:name+suffix,city:payload.city,stops:reverseList,fare_per_stop:fare}
-    ];
-    const q=await client.from('conductor_routes').insert(rows).select();
-    if(q.error)throw q.error;
-    savedRows=q.data||[];
-    selectedId=newPairId;
+    const rows=[{...payload,id:newPairId,pair_id:newPairId,direction:'outbound',name},{id:reverseId,pair_id:newPairId,direction:'return',name:name+suffix,city:payload.city,stops:reverseList,segment_fares:reverseFares,fare_per_stop:average(reverseFares)}];
+    const q=await client.from('conductor_routes').insert(rows).select();if(q.error)throw q.error;savedRows=q.data||[];selectedId=newPairId;
    }else{
-    const row={...payload,pair_id:null,direction:null};
-    const q=await client.from('conductor_routes').insert(row).select();
-    if(q.error)throw q.error;
-    savedRows=q.data||[];
+    const row={...payload,pair_id:null,direction:'outbound'};
+    const q=await client.from('conductor_routes').insert(row).select();if(q.error)throw q.error;savedRows=q.data||[];
    }
-   const savedIds=new Set(savedRows.map(x=>x.id));
-   db.routes=db.routes.filter(x=>!savedIds.has(x.id));
-   db.routes.push(...savedRows);
+   const savedIds=new Set(savedRows.map(x=>x.id));db.routes=db.routes.filter(x=>!savedIds.has(x.id));db.routes.push(...savedRows);
    if(currentShift&&savedRows.some(row=>row.id===currentShift.route_id)){
-    const active=savedRows.find(row=>row.id===currentShift.route_id);
-    const max=active.stops.length-1;
-    const current=Math.max(0,Math.min(Number(currentShift.current_stop_index||0),max));
-    const end=Math.max(current,Math.min(Number(currentShift.end_stop_index??max),max));
-    const sync=await client.from('conductor_shifts').update({current_stop_index:current,end_stop_index:end}).eq('id',currentShift.id).select().single();
-    if(sync.error)throw sync.error;
-    currentShift=sync.data;
-    db.shifts=db.shifts.map(x=>x.id===sync.data.id?sync.data:x);
+    const active=savedRows.find(row=>row.id===currentShift.route_id),max=active.stops.length-1,current=Math.max(0,Math.min(Number(currentShift.current_stop_index||0),max)),end=Math.max(current,Math.min(Number(currentShift.end_stop_index??max),max));
+    const sync=await client.from('conductor_shifts').update({current_stop_index:current,end_stop_index:end}).eq('id',currentShift.id).select().single();if(sync.error)throw sync.error;currentShift=sync.data;db.shifts=db.shifts.map(x=>x.id===sync.data.id?sync.data:x);
    }
-   closeModal();renderAll();
-   if(!currentShift)$('saleRoute').value=selectedId;
-   updateSaleStops();
-   toast(includeReverse?'Маршрут и обратное направление сохранены':'Маршрут сохранён без создания обратного','success');
+   closeModal();renderAll();if(!currentShift)$('saleRoute').value=selectedId;updateSaleStops();toast(includeReverse?'Маршрут и оба направления сохранены':'Маршрут сохранён','success');
   }catch(e){toast('Ошибка сохранения маршрута: '+(e.message||String(e)),'error')}
  }
- $('saveRouteOnly').onclick=()=>saveRoute(false);
- $('saveRoutePair').onclick=()=>saveRoute(true);
+ $('saveRouteOnly').onclick=()=>saveRoute(false);$('saveRoutePair').onclick=()=>saveRoute(true);
 }
 async function startShift(){
  if(currentShift){toast('Смена уже открыта');return}
@@ -517,7 +480,7 @@ window.ConductorBeta = {
    const r=db.routes.find(z=>z.id===config.routeId&&!z.archived_at),a=Number(config.from),b=Number(config.to);
    if(!r||!Number.isInteger(a)||!Number.isInteger(b)||b<=a||b>=r.stops.length){toast('Проверь номера посадки и высадки','error');return null}
    const stops=b-a,segments=Array.isArray(r.segment_fares)?r.segment_fares:[],segmentTotal=segments.length>=b?segments.slice(a,b).reduce((sum,v)=>sum+Number(v||0),0):stops*Number(r.fare_per_stop||0),per=stops?segmentTotal/stops:0,total=Number((segmentTotal*mult*qty).toFixed(2));
-   if(!config.trialPrinted){toast('Сначала напечатай пробный билет со списком остановок','error');return null}
+   if(window.__betaTrialPrintedRouteId!==config.routeId){toast('Сначала напечатай пробный билет со списком остановок','error');return null}
    x={valid:true,r,a,b,stops,mult,per,qty,total,name:r.name,segmentTotal};
   }else{
    const price=Number(config.price||1.33),name=String(config.name||'Универсальный талон');
