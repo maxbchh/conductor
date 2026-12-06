@@ -61,8 +61,10 @@ function activeRoute(){return db.routes.find(r=>r.id===$('saleRoute').value)||nu
 function activeVehicle(){return currentShift?db.vehicles.find(v=>v.id===currentShift.vehicle_id):null}
 function activeTripRoute(){return currentShift?db.routes.find(r=>r.id===currentShift.route_id):null}
 function fillSelect(el,items,placeholder){el.innerHTML=placeholder?'<option value="">'+esc(placeholder)+'</option>':'';items.forEach(x=>{const o=document.createElement('option');o.value=x.value;o.textContent=x.label;el.appendChild(o)})}
+function cleanRouteDisplayName(name){return String(name||'').replace(/\s*\(обратный\)$/i,'').replace(/^\s*РЕЙС\s*/i,'').trim()}
+function routeDirectionDisplay(r){return r?.direction==='return'||/\(обратный\)$/i.test(r?.name||'')?'02':'01'}
 function renderRouteSelects(){
- const routes=db.routes.filter(r=>r.city==='Тверь'&&!r.archived_at),opts=routes.map(r=>({value:r.id,label:r.name})),old=$('saleRoute').value;
+ const routes=db.routes.filter(r=>r.city==='Тверь'&&!r.archived_at),opts=routes.map(r=>({value:r.id,label:cleanRouteDisplayName(r.name)+' · '+routeDirectionDisplay(r)})),old=$('saleRoute').value;
  fillSelect($('saleRoute'),opts,'Выберите маршрут');fillSelect($('liveRoute'),opts,'Выбери маршрут');if(currentShift?.route_id&&routes.some(r=>r.id===currentShift.route_id))$('liveRoute').value=currentShift.route_id;
  const chosen=currentShift?(currentShift.route_id||''):old;if(chosen&&routes.some(r=>r.id===chosen))$('saleRoute').value=chosen;else if(currentShift)$('saleRoute').value='';
  updateSaleStops();renderVehicleSelect();renderInfo();if(currentShift)syncTripStops();
@@ -92,9 +94,9 @@ function renderVehicleSelect(){
 function renderInfo(){
  const route=activeTripRoute(),vehicle=activeVehicle();
  $('gameClock').textContent=currentShift?.game_time||$('tripGameTime').value||'—';
- $('infoRoute').textContent=route?route.name:'—';$('infoVehicle').textContent=vehicle?(vehicle.number+' · '+vehicle.model):(currentShift?.vehicle_label||'—');
+ $('infoRoute').textContent=route?cleanRouteDisplayName(route.name)+' · '+routeDirectionDisplay(route):'—';$('infoVehicle').textContent=vehicle?(vehicle.number+' · '+vehicle.model):(currentShift?.vehicle_label||'—');
  $('infoGameTime').textContent=currentShift?.game_time||'—';if($('liveRoute'))$('liveRoute').value=currentShift?.route_id||'';if($('liveRouteControls'))$('liveRouteControls').style.display=currentShift?'grid':'none';if($('liveCurrentStop'))$('liveCurrentStop').disabled=!!currentShift;if($('tripNextStop'))$('tripNextStop').disabled=!currentShift||!activeTripRoute()||Number(currentShift.current_stop_index||0)>=Math.min(Number(currentShift.end_stop_index??((activeTripRoute()?.stops?.length||1)-1)),(activeTripRoute()?.stops?.length||1)-1);if($('cashNextStop'))$('cashNextStop').disabled=$('tripNextStop')?.disabled??true;
- const activeStops=activeTripRoute()?.stops||[],cur=Number(currentShift?.current_stop_index||0);$('infoCurrentStop').textContent=currentShift&&activeStops[cur]?activeStops[cur]:'—';$('infoNextStop').textContent=currentShift&&activeStops[cur+1]?activeStops[cur+1]:'—';$('cashContext').textContent=currentShift?(route?'Рейс '+route.name+' · ':'Водительская смена · ')+(vehicle?.number||currentShift.vehicle_label||''):'Водительская смена не открыта';if($('cashShiftStatus'))$('cashShiftStatus').textContent=currentCashShift?'Кассовая смена открыта':'Кассовая смена закрыта';if($('openCashShift'))$('openCashShift').disabled=!!currentCashShift;if($('closeCashShift'))$('closeCashShift').disabled=!currentCashShift;
+ const activeStops=activeTripRoute()?.stops||[],cur=Number(currentShift?.current_stop_index||0);$('infoCurrentStop').textContent=currentShift&&activeStops[cur]?activeStops[cur]:'—';$('infoNextStop').textContent=currentShift&&activeStops[cur+1]?activeStops[cur+1]:'—';$('cashContext').textContent=currentShift?(route?'Маршрут '+cleanRouteDisplayName(route.name)+' · направление '+routeDirectionDisplay(route)+' · ':'Водительская смена · ')+(vehicle?.number||currentShift.vehicle_label||''):'Водительская смена не открыта';if($('cashShiftStatus'))$('cashShiftStatus').textContent=currentCashShift?'Кассовая смена открыта':'Кассовая смена закрыта';if($('openCashShift'))$('openCashShift').disabled=!!currentCashShift;if($('closeCashShift'))$('closeCashShift').disabled=!currentCashShift;
  $('shiftBadge').textContent=currentShift?'Смена открыта':'Смена закрыта';$('shiftBadge').className='shift-badge '+(currentShift?'open':'closed');
  $('startShift').disabled=!!currentShift;$('endShift').disabled=!currentShift;if($('tripScheduleFolder'))renderTripScheduleOptions();
 }
@@ -406,7 +408,7 @@ async function assignShiftRoute(routeId){
  const patch={route_id:route.id,current_stop_index:current,end_stop_index:route.stops.length-1};
  const q=await client.from('conductor_shifts').update(patch).eq('id',currentShift.id).select().single();
  if(q.error){toast('Не удалось назначить маршрут: '+q.error.message,'error');return}
- currentShift=q.data;db.shifts=db.shifts.map(s=>s.id===q.data.id?q.data:s);$('saleRoute').value=route.id;$('liveRoute').value=route.id;syncTripStops();updateSaleStops();renderInfo();renderHistory();toast('Рейс '+route.name+' назначен');
+ currentShift=q.data;db.shifts=db.shifts.map(s=>s.id===q.data.id?q.data:s);$('saleRoute').value=route.id;$('liveRoute').value=route.id;syncTripStops();updateSaleStops();renderInfo();renderHistory();toast('Маршрут '+cleanRouteDisplayName(route.name)+' · направление '+routeDirectionDisplay(route)+' назначен');
 }
 async function nextStop(){if(!currentShift){toast('Рейс не открыт','error');return}const route=activeTripRoute();if(!route||!Array.isArray(route.stops)){toast('Сначала назначь маршрут','error');return}const current=Number(currentShift.current_stop_index||0),end=Math.min(Number(currentShift.end_stop_index??route.stops.length-1),route.stops.length-1);if(current>=end){toast('Достигнута конечная остановка рейса','error');return}try{const next=current+1;const q=await client.from('conductor_shifts').update({current_stop_index:next}).eq('id',currentShift.id).eq('status','open').select().single();if(q.error)throw q.error;currentShift=q.data;db.shifts=db.shifts.map(s=>s.id===q.data.id?q.data:s);$('saleRoute').value=route.id;renderInfo();updateSaleStops();syncTripStops();renderHistory();toast('Следующая остановка: '+route.stops[next],'success')}catch(e){toast('Не удалось перейти к следующей остановке: '+e.message,'error')}}
 async function endShift(){
