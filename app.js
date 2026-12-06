@@ -509,7 +509,7 @@ window.ConductorBeta = {
  openReport(){const rows=db.tickets.filter(t=>!t.archived_at&&(currentCashShift?t.cash_shift_id===currentCashShift.id:true));const total=rows.reduce((n,t)=>n+Number(t.amount||0),0),cash=rows.filter(t=>t.payment_method==='cash').reduce((n,t)=>n+Number(t.amount||0),0),card=rows.filter(t=>t.payment_method==='card').reduce((n,t)=>n+Number(t.amount||0),0);return ['КОНДУКТОР','КАССОВЫЙ ОТЧЁТ',currentCashShift?'ТЕКУЩАЯ СМЕНА':'ВСЕ ПРОДАЖИ','------------------------------','Билетов: '+rows.length,'Наличные: '+money(cash),'Карта: '+money(card),'ИТОГО: '+money(total),'------------------------------',new Date().toLocaleString('ru-RU')].join('\n')},
  toggleCashShift(){if(currentCashShift)return closeCashShift();return openCashShift()},
  async sell(config){
-  if(!currentCashShift){toast('Сначала открой кассовую смену в обычной вкладке «Касса»','error');return false}
+  if(!currentCashShift){toast('Сначала открой кассовую смену кнопкой аппарата','error');return false}
   const qty=Math.max(1,Math.min(20,Math.floor(Number(config.qty)||1))),mult=Number(config.mult||1);
   let x;
   if(config.kind==='route'){
