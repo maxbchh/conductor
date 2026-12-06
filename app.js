@@ -506,7 +506,8 @@ function openBetaVoucherPayment(x){
 window.ConductorBeta = {
  getData(){return {routes:db.routes.filter(r=>!r.archived_at),cashShift:currentCashShift,cards:db.cards,currentShift};},
  toast,
- openReport(){const rows=db.tickets.filter(t=>!t.archived_at);const total=rows.reduce((n,t)=>n+Number(t.amount||0),0);showModal('<p class="eyebrow">КАССОВЫЙ ОТЧЁТ</p><h2>Продажи</h2><div class="fare-summary"><div><small>Билетов</small><b>'+rows.length+'</b></div><div><small>Наличные</small><b>'+money(rows.filter(t=>t.payment_method==='cash').reduce((n,t)=>n+Number(t.amount||0),0))+'</b></div><div class="sum"><small>Общая сумма</small><b>'+money(total)+'</b></div></div><p class="hint">Данные взяты из общей базы Conductor.</p>')},
+ openReport(){const rows=db.tickets.filter(t=>!t.archived_at&&(currentCashShift?t.cash_shift_id===currentCashShift.id:true));const total=rows.reduce((n,t)=>n+Number(t.amount||0),0),cash=rows.filter(t=>t.payment_method==='cash').reduce((n,t)=>n+Number(t.amount||0),0),card=rows.filter(t=>t.payment_method==='card').reduce((n,t)=>n+Number(t.amount||0),0);return ['КОНДУКТОР','КАССОВЫЙ ОТЧЁТ',currentCashShift?'ТЕКУЩАЯ СМЕНА':'ВСЕ ПРОДАЖИ','------------------------------','Билетов: '+rows.length,'Наличные: '+money(cash),'Карта: '+money(card),'ИТОГО: '+money(total),'------------------------------',new Date().toLocaleString('ru-RU')].join('\n')},
+ toggleCashShift(){if(currentCashShift)return closeCashShift();return openCashShift()},
  async sell(config){
   if(!currentCashShift){toast('Сначала открой кассовую смену в обычной вкладке «Касса»','error');return false}
   const qty=Math.max(1,Math.min(20,Math.floor(Number(config.qty)||1))),mult=Number(config.mult||1);
