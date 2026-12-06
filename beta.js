@@ -24,9 +24,10 @@ function moveSelect(id,delta){const el=$(id);if(!el||!el.options.length)return;e
 function handleKeyboard(e){
  if(e.ctrlKey||e.altKey||e.metaKey)return;
  const payment=$('beta-payment'),paying=payment&&!payment.hidden;
+ if(/^\\d$/.test(e.key))beep();
  if(paying){
   if(e.key==='Enter'){e.preventDefault();$('betaPayCash')?.click();return}
-  if(e.key==='F10'){e.preventDefault();$('betaPayCard')?.click();return}
+  if(e.key==='F10'){e.preventDefault();beep(1850);$('betaPayCard')?.click();return}
   if(e.key==='Escape'){e.preventDefault();$('betaPaymentCancel')?.click();return}
   return;
  }
