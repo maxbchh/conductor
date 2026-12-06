@@ -285,7 +285,7 @@ async function openPayment(){
  $('payCard').onclick=()=>{const id=$('cardForPayment').value;if(!id){toast('Создай или выбери виртуальную карту','error');return}completeSale(x,'card',x.total,id)};
 }
 async function completeSale(x,method,received,cardId){
- const betaMode=!!window.__betaPaymentActive;const button=betaMode?(method==='cash'?$('betaPayCash'):$ ('betaPayCard')):(method==='cash'?$ ('payCash'):$ ('payCard'));button.disabled=true;button.textContent='Проверка оплаты…';
+ const betaMode=!!window.__betaPaymentActive;const button=betaMode?(method==='cash'?($('betaPayCash')||{disabled:false,textContent:''}):($('betaPayCard')||{disabled:false,textContent:''})):(method==='cash'?$ ('payCash'):$ ('payCard'));button.disabled=true;button.textContent='Проверка оплаты…';
  try{
   const fareName=x.product?(String(x.product.name||'').trim()||'Талон'):x.mult===.5?'Льготный':x.mult===.75?'Школьный':'Полный';
   const standalone=!!(x.universal||x.custom||x.product);
@@ -309,7 +309,8 @@ async function completeSale(x,method,received,cardId){
   window.dispatchEvent(new CustomEvent('conductor:ticket-issued',{detail:{ticket:data[data.length-1],text:latestTicketCopyText(data[data.length-1])}}));
 if(betaMode){const panel=$('beta-payment');if(panel){panel.hidden=true;panel.innerHTML=''}window.__betaPaymentActive=false;betaPaymentTicket=null}else closeModal();renderStats();renderTickets();renderCards();
   toast(method==='card'?'Оплата прошла · билет № '+data[0].ticket_number:'Оплата принята · билет № '+data[0].ticket_number,'success');
- }catch(e){console.error(e);button.disabled=false;button.textContent=betaMode?(method==='cash'?'НАЛИЧНЫЕ':'КАРТА'):(method==='cash'?'Наличными':'Оплатить картой');toast('Оплата не прошла: '+(e.message||'ошибка базы'),'error')}
+ }catch(e){console.error(e);button.disabled=false;button.textContent=betaMode?(method==='cash'?'НАЛИЧНЫЕ':'КАРТА'):(method==='cash'?'Наличными':'Оплатить картой');toast('Оплата не прошла: '+(e.message||'ошибка базы'),'error');if(betaMode)window.dispatchEvent(new CustomEvent('conductor:ticket-payment-error',{detail:{message:e.message||'Ошибка оплаты'}}));return false}
+ return true;
 }
 function openVehicleEditor(v){
  const edit=!!v;
@@ -508,21 +509,27 @@ window.ConductorBeta = {
  toast,
  openReport(){const rows=db.tickets.filter(t=>!t.archived_at&&(currentCashShift?t.cash_shift_id===currentCashShift.id:true));const total=rows.reduce((n,t)=>n+Number(t.amount||0),0),cash=rows.filter(t=>t.payment_method==='cash').reduce((n,t)=>n+Number(t.amount||0),0),card=rows.filter(t=>t.payment_method==='card').reduce((n,t)=>n+Number(t.amount||0),0);return ['КОНДУКТОР','КАССОВЫЙ ОТЧЁТ',currentCashShift?'ТЕКУЩАЯ СМЕНА':'ВСЕ ПРОДАЖИ','------------------------------','Билетов: '+rows.length,'Наличные: '+money(cash),'Карта: '+money(card),'ИТОГО: '+money(total),'------------------------------',new Date().toLocaleString('ru-RU')].join('\n')},
  toggleCashShift(){if(currentCashShift)return closeCashShift();return openCashShift()},
- async sell(config){
-  if(!currentCashShift){toast('Сначала открой кассовую смену кнопкой аппарата','error');return false}
+ prepareSale(config){
+  if(!currentCashShift){toast('Сначала открой кассовую смену в меню аппарата','error');return null}
   const qty=Math.max(1,Math.min(20,Math.floor(Number(config.qty)||1))),mult=Number(config.mult||1);
   let x;
   if(config.kind==='route'){
    const r=db.routes.find(z=>z.id===config.routeId&&!z.archived_at),a=Number(config.from),b=Number(config.to);
-   if(!r||!Number.isInteger(a)||!Number.isInteger(b)||b<=a||b>=r.stops.length){toast('Проверь маршрут и остановки','error');return false}
+   if(!r||!Number.isInteger(a)||!Number.isInteger(b)||b<=a||b>=r.stops.length){toast('Проверь номера посадки и высадки','error');return null}
    const stops=b-a,per=Number(r.fare_per_stop||0),total=Number((stops*per*mult*qty).toFixed(2));
    x={valid:true,r,a,b,stops,mult,per,qty,total,name:r.name};
   }else{
    const price=Number(config.price||1.33),name=String(config.name||'Универсальный талон');
-   if(!Number.isFinite(price)||price<=0){toast('Некорректная стоимость','error');return false}
+   if(!Number.isFinite(price)||price<=0){toast('Некорректная стоимость','error');return null}
    x={valid:true,universal:config.kind==='universal',custom:config.kind==='custom',product:config.kind==='product'?{name}:null,r:{id:null,name,stops:[name,name]},a:0,b:1,stops:1,mult:1,per:price,qty,total:Number((price*qty).toFixed(2)),name};
   }
-  openBetaVoucherPayment(x);return true;
+  betaPaymentTicket=x;
+  return {total:x.total,name:x.name,qty:x.qty};
+ },
+ async completeBetaSale(method,received,cardId){
+  if(!betaPaymentTicket){toast('Нет подготовленного билета','error');return false}
+  window.__betaPaymentActive=true;
+  return await completeSale(betaPaymentTicket,method,received,cardId);
  },
  getTicketText(t){return latestTicketCopyText(t)}
 };
