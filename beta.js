@@ -6,7 +6,7 @@ let routes=[],routeIndex=0,route=null,stopMode='',stopBuffer='',boarding=null,al
 let fareMultiplier=1,pendingSale=null,paymentMode='',cashBuffer='',cardIndex=0,lastStopReport='';
 const money=n=>Number(n||0).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' BYN';
 function beep(freq=1450,duration=.055){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.0001,audio.currentTime);g.gain.exponentialRampToValueAtTime(.065,audio.currentTime+.006);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+duration);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+duration+.01)}catch(e){}}
-function screen(main,sub='',mode='КАССА',amount='0,00'){ $('betaDisplay').textContent=main;$('betaSubDisplay').textContent=sub;$('betaMode').textContent=new Date().toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit'});$('betaClock').textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});$('betaAmount').textContent=amount;$('betaStatus').textContent=main;$('betaHint').textContent=sub;}
+function screen(main,sub='',mode='КАССА',amount='0,00'){ $('betaDisplay').textContent=main;$('betaSubDisplay').textContent=sub;$('betaMode').textContent=new Date().toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit'});$('betaClock').textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});$('betaAmount').textContent=String(amount).replace(/\\s*BYN\\s*/,'');$('betaStatus').textContent=main;$('betaHint').textContent=sub;}
 function safe(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function setPaper(text){const p=$('betaPaper');const value=String(text||'').replace(/\\n/g,'\n').replace(/\r\n?/g,'\n');p.innerHTML='<div class="beta-paper-brand">BelTAX · КСАТ-04</div>'+value.split('\n').map(line=>'<div class="beta-paper-line">'+safe(line)+'</div>').join('');p.classList.remove('printing','torn');void p.offsetWidth;p.classList.add('printing');$('betaTear').disabled=false;clearTimeout(paperTimer);}
 function tear(){const p=$('betaPaper');if(!p||$('betaTear').disabled)return;beep(680,.11);p.classList.add('torn');setTimeout(()=>{p.classList.remove('torn');p.innerHTML='<div class="beta-paper-brand">BelTAX · КСАТ-04</div><div class="beta-paper-empty">ЛЕНТА ГОТОВА</div>'},380);$('betaTear').disabled=true;screen('ЧЕК ОТОРВАН','ГОТОВ К СЛЕДУЮЩЕЙ ОПЕРАЦИИ','КАССА');}
@@ -28,7 +28,7 @@ function numberEntry(digit){
   stopBuffer+=digit;
   const n=Number(stopBuffer),valid=stopBuffer.length===2&&n>=1&&n<=route.stops.length;
   const name=valid?route.stops[n-1]:'';
-  const trip=(boarding!==null?String(boarding+1).padStart(2,'0'):'__')+' → '+(stopMode==='alighting'?(valid?stopBuffer:'__'):'__');
+  const trip=(stopMode==='boarding'?(stopBuffer.padEnd(2,'_')):String(boarding+1).padStart(2,'0'))+' → '+(stopMode==='alighting'?stopBuffer.padEnd(2,'_'):'__');
   screen(trip,valid?(stopMode==='boarding'?'ПОСАДКА: ':'ВЫСАДКА: ')+name:'ВВЕДИ ДВЕ ЦИФРЫ ОСТАНОВКИ','ОСТАНОВКИ','0,00');
   return;
  }
