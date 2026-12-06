@@ -113,33 +113,40 @@
   <div class="beta-device-wrap">
    <div class="beta-device" id="betaDevice">
     <div class="beta-left">
-     <div class="beta-lcd"><div class="beta-lcd-glass"><div class="beta-lcd-top"><span id="betaMode">ГОТОВ</span><span id="betaClock">00:00</span></div><div class="beta-lcd-main" id="betaDisplay">ВЫБЕРИТЕ ОПЕРАЦИЮ</div><div class="beta-lcd-bottom" id="betaSubDisplay">КАССА КОНДУКТОРА</div></div></div>
+     <div class="beta-lcd"><div class="beta-lcd-glass">
+      <div class="beta-lcd-top"><span id="betaMode">ВЫКЛ</span><span id="betaClock">00:00</span></div>
+      <div class="beta-lcd-main" id="betaDisplay">BelTAX КСАТ-04</div>
+      <div class="beta-lcd-bottom" id="betaSubDisplay">НАЖМИТЕ ВКЛ</div>
+     </div></div>
      <div class="beta-brand-plate"><b>BelTAX</b><span>КСАТ-04</span></div>
      <div class="beta-keys" id="betaKeys">
-      <button class="bk red" data-action="power">ВКЛ / СБРОС</button><button class="bk" data-action="menu">МЕНЮ</button><button class="bk" data-action="report">ОТЧЁТ</button><button class="bk arrow" data-action="up">↑</button><button class="bk round" data-action="register">РЕГИСТР ОПЛАТЫ</button>
-      <button class="bk dark" data-action="route">РЕЙС</button><button class="bk num" data-digit="1">1<small>.,?!</small></button><button class="bk num" data-digit="2">2<small>АБВГ</small></button><button class="bk num" data-digit="3">3<small>ДЕЖЗ</small></button><button class="bk round" data-action="cash">БАГАЖ</button>
-      <button class="bk dark" data-action="trip">ПОЕЗДКА</button><button class="bk num" data-digit="4">4<small>ИЙКЛ</small></button><button class="bk num" data-digit="5">5<small>МНОП</small></button><button class="bk num" data-digit="6">6<small>РСТУ</small></button><button class="bk round" data-action="discount">СКИДКА</button>
-      <button class="bk dark" data-action="output">ВЫДАЧА</button><button class="bk num" data-digit="7">7<small>ФХЦЧ</small></button><button class="bk num" data-digit="8">8<small>ШЩЪЫ</small></button><button class="bk num" data-digit="9">9<small>ЬЭЮЯ</small></button><button class="bk round" data-action="full">ПОЛНЫЙ</button>
-      <button class="bk red" data-action="cancel">ОТМЕНА</button><button class="bk num" data-digit="0">0</button><button class="bk num" data-action="decimal">,</button><button class="bk dark" data-action="confirm">СДАЧА</button><button class="bk red round" data-action="pay">ИТОГ</button>
+      <button class="bk red" data-action="power">ВКЛ<br>ВЫКЛ</button><button class="bk" data-action="menu">МЕНЮ</button><button class="bk" data-action="report">ОТЧЁТ</button><button class="bk arrow" data-action="up">↑</button><button class="bk round" data-action="register">РЕГИСТР<br>ОПЛАТА</button>
+      <button class="bk dark" data-action="route">РЕЙС</button><button class="bk num" data-digit="1">1<small>.,?!</small></button><button class="bk num" data-digit="2">2<small>АБВГ ABC</small></button><button class="bk num" data-digit="3">3<small>ДЕЁЖЗ DEF</small></button><button class="bk round" data-action="baggage">БАГАЖ<br>С3 С4</button>
+      <button class="bk dark" data-action="boarding">ПОСАДКА<br>*</button><button class="bk num" data-digit="4">4<small>ИЙКЛ GHI</small></button><button class="bk num" data-digit="5">5<small>МНОП JKL</small></button><button class="bk num" data-digit="6">6<small>РСТУ MNO</small></button><button class="bk round" data-action="discount">СКИДКА<br>С2</button>
+      <button class="bk dark" data-action="alighting">ВЫСАДКА</button><button class="bk num" data-digit="7">7<small>ФХЦЧ PQRS</small></button><button class="bk num" data-digit="8">8<small>ШЩЪЫ TUV</small></button><button class="bk num" data-digit="9">9<small>ЬЭЮЯ WXYZ</small></button><button class="bk round" data-action="full">ПОЛНЫЙ<br>С1 +</button>
+      <button class="bk red" data-action="cancel">ОТМЕНА</button><button class="bk num" data-digit="0">0</button><button class="bk num" data-action="decimal">,</button><button class="bk dark" data-action="change">СДАЧА<br>ПИ</button><button class="bk red round" data-action="pay">ИТОГ</button>
      </div>
     </div>
     <div class="beta-printer">
-     <div class="beta-paper-window"><div class="beta-paper-roll" id="betaPaper"><div class="beta-paper-brand">КОНДУКТОР</div><div class="beta-paper-empty">ЧЕКОВАЯ ЛЕНТА<br>ГОТОВА К ПЕЧАТИ</div></div></div>
+     <div class="beta-printer-top">КАССОВЫЙ АППАРАТ · ЧЕКОВАЯ ЛЕНТА</div>
+     <div class="beta-paper-window"><div class="beta-paper-roll" id="betaPaper"><div class="beta-paper-brand">BelTAX · КСАТ-04</div><div class="beta-paper-empty">ЛЕНТА ГОТОВА</div></div></div>
      <div class="beta-paper-lip"></div><div class="beta-paper-slot"></div>
      <button class="beta-tear" id="betaTear" type="button" disabled aria-label="Оторвать чек"></button>
+     <button class="beta-copy-stops" id="betaCopyStops" type="button" disabled>КОПИРОВАТЬ СПИСОК ОСТАНОВОК</button>
     </div>
    </div>
-   <div class="beta-device-caption">БЕЛОРУССКИЙ КОНДУКТОРСКИЙ АППАРАТ · БЕТА-МОДЕЛЬ</div>
+   <div class="beta-device-caption">БелТакс КСАТ-04 · сенсорное управление и беспроводная клавиатура</div>
   </div>
-  <aside class="beta-side">
-   <div class="glass panel beta-status"><p class="eyebrow">СОСТОЯНИЕ АППАРАТА</p><h2 id="betaStatus">Ожидание команды</h2><p class="muted" id="betaHint">Нажми «РЕЙС», чтобы выбрать маршрут и остановки.</p><div class="beta-quick"><button class="secondary-btn" data-action="route">Выбрать рейс</button><button class="secondary-btn" data-action="report">Отчёт</button></div></div>
-   <div class="glass panel beta-settings"><p class="eyebrow">ПАРАМЕТРЫ ПРОДАЖИ</p><label class="field"><span>Маршрут</span><select id="betaRoute"></select></label><div class="field-grid"><label class="field"><span>Откуда</span><select id="betaFrom"></select></label><label class="field"><span>Куда</span><select id="betaTo"></select></label></div><div class="field-grid"><label class="field"><span>Тариф</span><select id="betaFare"><option value="1">Полный</option><option value=".5">Льготный</option><option value=".75">Школьный</option></select></label><label class="field"><span>Количество</span><input id="betaQty" type="number" min="1" max="20" value="1"></label></div><div class="beta-total"><small>К ОПЛАТЕ</small><b id="betaTotal">0,00 BYN</b></div><button class="secondary-btn" id="betaShiftToggle" type="button">Открыть кассовую смену</button><button class="primary-btn" id="betaStartSale" type="button">Оформить билет</button><button class="secondary-btn" id="betaUniversal" type="button">Универсальный талон</button><label class="field"><span>Своя стоимость (BYN)</span><input id="betaCustomPrice" type="number" min=".01" step=".01" placeholder="1,50"></label><button class="secondary-btn" id="betaCustom" type="button">Продать по своей цене</button><button class="secondary-btn" id="betaPrintStops" type="button">Печать списка остановок</button><button class="secondary-btn" id="betaCopyStops" type="button">Копировать список остановок</button>
-    <p class="hint">Продажи и оплата выполняются здесь, через аппарат. Для записи продажи открой кассовую смену кнопкой аппарата.</p>
-   </div>
-   <div class="glass panel beta-payment" id="beta-payment" hidden aria-live="polite"></div>
-  </aside>
  </div>
-</section>
+ <div class="beta-hidden-controls" hidden aria-hidden="true">
+  <span id="betaStatus">ВЫКЛ</span><span id="betaHint"></span>
+  <select id="betaRoute"></select><select id="betaFrom"></select><select id="betaTo"></select>
+  <select id="betaFare"><option value="1">Полный</option><option value=".5">Льготный</option><option value=".75">Школьный</option></select>
+  <input id="betaQty" type="number" value="1"><span id="betaTotal">0,00 BYN</span>
+  <button id="betaShiftToggle" type="button"></button><button id="betaStartSale" type="button"></button>
+  <button id="betaUniversal" type="button"></button><input id="betaCustomPrice" type="text"><button id="betaCustom" type="button"></button>
+  <button id="betaPrintStops" type="button"></button><div id="beta-payment" hidden></div>
+ </div></section>
 
 </main>
 <div id="modalLayer" class="modal-layer" aria-hidden="true"><div class="modal glass"><button id="modalClose" class="modal-close" type="button">×</button><div id="modalContent"></div></div></div>
