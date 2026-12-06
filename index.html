@@ -114,15 +114,15 @@
    <div class="beta-device" id="betaDevice">
     <div class="beta-left">
      <div class="beta-lcd"><div class="beta-lcd-glass">
-      <div class="beta-lcd-top"><span id="betaMode">ВЫКЛ</span><span id="betaClock">00:00</span></div>
+      <div class="beta-lcd-top"><span id="betaMode">00/00/00</span><span id="betaClock">00:00</span></div>
       <div class="beta-lcd-main" id="betaDisplay">BelTAX КСАТ-04</div>
-      <div class="beta-lcd-bottom" id="betaSubDisplay">НАЖМИТЕ ВКЛ</div>
+      <div class="beta-lcd-bottom" id="betaSubDisplay">НАЖМИТЕ ВКЛ</div><div class="beta-lcd-amount" id="betaAmount">0,00</div>
      </div></div>
      <div class="beta-brand-plate"><b>BelTAX</b><span>КСАТ-04</span></div>
      <div class="beta-keys" id="betaKeys">
       <button class="bk red" data-action="power">ВКЛ<br>ВЫКЛ</button><button class="bk" data-action="menu">МЕНЮ</button><button class="bk" data-action="report">ОТЧЁТ</button><button class="bk arrow" data-action="up">↑</button><button class="bk round" data-action="register">РЕГИСТР<br>ОПЛАТА</button>
       <button class="bk dark" data-action="route">РЕЙС</button><button class="bk num" data-digit="1">1<small>.,?!</small></button><button class="bk num" data-digit="2">2<small>АБВГ ABC</small></button><button class="bk num" data-digit="3">3<small>ДЕЁЖЗ DEF</small></button><button class="bk round" data-action="baggage">БАГАЖ<br>С3 С4</button>
-      <button class="bk dark" data-action="boarding">ПОСАДКА<br>*</button><button class="bk num" data-digit="4">4<small>ИЙКЛ GHI</small></button><button class="bk num" data-digit="5">5<small>МНОП JKL</small></button><button class="bk num" data-digit="6">6<small>РСТУ MNO</small></button><button class="bk round" data-action="discount">СКИДКА<br>С2</button>
+      <button class="bk dark" data-action="boarding">ПОСАДКА</button><button class="bk num" data-digit="4">4<small>ИЙКЛ GHI</small></button><button class="bk num" data-digit="5">5<small>МНОП JKL</small></button><button class="bk num" data-digit="6">6<small>РСТУ MNO</small></button><button class="bk round" data-action="discount">СКИДКА<br>С2 · 1/2</button>
       <button class="bk dark" data-action="alighting">ВЫСАДКА</button><button class="bk num" data-digit="7">7<small>ФХЦЧ PQRS</small></button><button class="bk num" data-digit="8">8<small>ШЩЪЫ TUV</small></button><button class="bk num" data-digit="9">9<small>ЬЭЮЯ WXYZ</small></button><button class="bk round" data-action="full">ПОЛНЫЙ<br>С1 +</button>
       <button class="bk red" data-action="cancel">ОТМЕНА</button><button class="bk num" data-digit="0">0</button><button class="bk num" data-action="decimal">,</button><button class="bk dark" data-action="change">СДАЧА<br>ПИ</button><button class="bk red round" data-action="pay">ИТОГ</button>
      </div>
@@ -138,15 +138,7 @@
    <div class="beta-device-caption">БелТакс КСАТ-04 · сенсорное управление и беспроводная клавиатура</div>
   </div>
  </div>
- <div class="beta-hidden-controls" hidden aria-hidden="true">
-  <span id="betaStatus">ВЫКЛ</span><span id="betaHint"></span>
-  <select id="betaRoute"></select><select id="betaFrom"></select><select id="betaTo"></select>
-  <select id="betaFare"><option value="1">Полный</option><option value=".5">Льготный</option><option value=".75">Школьный</option></select>
-  <input id="betaQty" type="number" value="1"><span id="betaTotal">0,00 BYN</span>
-  <button id="betaShiftToggle" type="button"></button><button id="betaStartSale" type="button"></button>
-  <button id="betaUniversal" type="button"></button><input id="betaCustomPrice" type="text"><button id="betaCustom" type="button"></button>
-  <button id="betaPrintStops" type="button"></button><div id="beta-payment" hidden></div>
- </div></section>
+ </section>
 
 </main>
 <div id="modalLayer" class="modal-layer" aria-hidden="true"><div class="modal glass"><button id="modalClose" class="modal-close" type="button">×</button><div id="modalContent"></div></div></div>
