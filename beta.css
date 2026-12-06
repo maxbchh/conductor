@@ -66,3 +66,20 @@
 }
 
 .beta-view .page-heading{display:none}
+
+/* LCD replica: amber monochrome two-line display with large amount */
+.beta-lcd{height:148px!important;padding:5px!important;border-radius:8px!important;background:linear-gradient(145deg,#16120a,#51401e 45%,#17130b)!important;border:2px solid #554b35!important;box-shadow:inset 0 0 12px #000!important}
+.beta-lcd-glass{padding:5px 8px!important;background:linear-gradient(180deg,#c6a45c,#a9843f 75%,#c2a15c)!important;border:1px solid #66522c!important;border-radius:4px!important;color:#241d10!important;font-family:'Courier New',monospace!important;text-shadow:none!important;display:grid!important;grid-template-rows:14px 1fr auto 25px!important;gap:2px!important}
+.beta-lcd-top{font-size:9px!important;letter-spacing:0!important;color:#3b2b13!important}
+.beta-lcd-main{white-space:pre-line!important;text-align:left!important;align-self:center!important;font-size:clamp(16px,1.7vw,22px)!important;line-height:1.05!important;letter-spacing:-.7px!important;font-weight:800!important;overflow:hidden!important;text-overflow:clip!important}
+.beta-lcd-bottom{justify-content:flex-start!important;font-size:10px!important;letter-spacing:0!important;line-height:1.05!important;overflow:hidden!important;white-space:nowrap!important}
+.beta-lcd-amount{font-family:'Courier New',monospace;font-size:29px;font-weight:900;line-height:1;text-align:right;color:#1c160b;letter-spacing:-1px}
+.beta-brand-plate{display:none!important}
+.beta-device{width:min(100%,590px)!important;grid-template-columns:minmax(0,1fr) minmax(150px,.48fr)!important;min-height:0!important;padding:10px!important;border-radius:16px!important;background:linear-gradient(145deg,#27292b,#0d0f10 55%,#242628)!important}
+.beta-keys{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important;margin-top:8px!important}
+.beta-keys .bk{height:48px!important;border-radius:5px!important;font-size:clamp(8px,.9vw,11px)!important}
+.beta-keys .bk.round{border-radius:50%!important}
+.beta-keys .bk small{font-size:6px!important}
+.beta-printer{min-height:320px!important}
+.beta-copy-stops{font-size:8px!important}
+@media(max-width:560px){.beta-device{grid-template-columns:minmax(0,1fr) minmax(110px,.48fr)!important;gap:5px!important;padding:6px!important}.beta-lcd{height:130px!important}.beta-lcd-main{font-size:15px!important}.beta-lcd-amount{font-size:23px!important}.beta-keys{gap:3px!important}.beta-keys .bk{height:39px!important;font-size:7px!important}.beta-printer{min-height:270px!important}.beta-paper-window{height:170px!important}}
