@@ -285,7 +285,7 @@ async function openPayment(){
  $('payCard').onclick=()=>{const id=$('cardForPayment').value;if(!id){toast('Создай или выбери виртуальную карту','error');return}completeSale(x,'card',x.total,id)};
 }
 async function completeSale(x,method,received,cardId){
- const betaMode=!!window.__betaPaymentActive;const button=betaMode?(method==='cash'?($('betaPayCash')||{disabled:false,textContent:''}):($('betaPayCard')||{disabled:false,textContent:''})):(method==='cash'?$ ('payCash'):$ ('payCard'));button.disabled=true;button.textContent='Проверка оплаты…';
+ const betaMode=!!window.__betaPaymentActive;const button=betaMode?{disabled:false,textContent:''}:(method==='cash'?$ ('payCash'):$ ('payCard'));button.disabled=true;button.textContent='Проверка оплаты…';
  try{
   const fareName=x.product?(String(x.product.name||'').trim()||'Талон'):x.mult===.5?'Льготный':x.mult===.75?'Школьный':'Полный';
   const standalone=!!(x.universal||x.custom||x.product);
@@ -307,7 +307,7 @@ async function completeSale(x,method,received,cardId){
   }
   db.tickets.push(...data);lastTickets=data;renderTicket(data[data.length-1]);  try{const receiptText=latestTicketCopyText(data[data.length-1]);if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(receiptText);else{const field=document.createElement('textarea');field.value=receiptText;field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();document.execCommand('copy');field.remove()}}catch(copyError){console.warn('Автокопирование чека недоступно:',copyError)}
   window.dispatchEvent(new CustomEvent('conductor:ticket-issued',{detail:{ticket:data[data.length-1],text:latestTicketCopyText(data[data.length-1])}}));
-if(betaMode){const panel=$('beta-payment');if(panel){panel.hidden=true;panel.innerHTML=''}window.__betaPaymentActive=false;betaPaymentTicket=null}else closeModal();renderStats();renderTickets();renderCards();
+if(betaMode){window.__betaPaymentActive=false;betaPaymentTicket=null}else closeModal();renderStats();renderTickets();renderCards();
   toast(method==='card'?'Оплата прошла · билет № '+data[0].ticket_number:'Оплата принята · билет № '+data[0].ticket_number,'success');
  }catch(e){console.error(e);button.disabled=false;button.textContent=betaMode?(method==='cash'?'НАЛИЧНЫЕ':'КАРТА'):(method==='cash'?'Наличными':'Оплатить картой');toast('Оплата не прошла: '+(e.message||'ошибка базы'),'error');if(betaMode)window.dispatchEvent(new CustomEvent('conductor:ticket-payment-error',{detail:{message:e.message||'Ошибка оплаты'}}));return false}
  return true;
