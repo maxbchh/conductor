@@ -480,6 +480,7 @@ window.ConductorBeta = {
  toast,
  openReport(){if(currentCashShift)return ['КОНДУКТОР','КАССОВЫЙ ОТЧЁТ','СНАЧАЛА ЗАКРОЙ КАССОВУЮ СМЕНУ'].join('\\n');const shift=db.cashShifts.filter(x=>x.status==='closed').sort((a,b)=>new Date(b.ended_at||b.started_at)-new Date(a.ended_at||a.started_at))[0];if(!shift)return ['КОНДУКТОР','КАССОВЫЙ ОТЧЁТ','НЕТ ЗАКРЫТЫХ КАССОВЫХ СМЕН'].join('\\n');const rows=db.tickets.filter(t=>!t.archived_at&&t.cash_shift_id===shift.id);return cashShiftReceipt(shift,rows)},
  toggleCashShift(){if(currentCashShift)return closeCashShift();return openCashShift()},
+ scanCatalogProduct(){return openCatalogScanner()},
  prepareSale(config){
   if(!currentCashShift){toast('Сначала открой кассовую смену в меню аппарата','error');return null}
   const qty=Math.max(1,Math.min(20,Math.floor(Number(config.qty)||1))),mult=Number(config.mult||1);
