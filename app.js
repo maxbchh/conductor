@@ -478,7 +478,7 @@ function openBetaVoucherPayment(x){
 window.ConductorBeta = {
  getData(){return {routes:db.routes.filter(r=>!r.archived_at),cashShift:currentCashShift,cards:db.cards,currentShift};},
  toast,
- openReport(){const shift=currentCashShift||db.cashShifts.filter(x=>x.status==='closed').sort((a,b)=>new Date(b.ended_at||b.started_at)-new Date(a.ended_at||a.started_at))[0];if(!shift)return ['КОНДУКТОР','КАССОВЫЙ ОТЧЁТ','НЕТ ЗАКРЫТОЙ КАССОВОЙ СМЕНЫ'].join('\\n');const rows=db.tickets.filter(t=>!t.archived_at&&t.cash_shift_id===shift.id);return cashShiftReceipt(shift,rows)},
+ openReport(){if(currentCashShift)return ['КОНДУКТОР','КАССОВЫЙ ОТЧЁТ','СНАЧАЛА ЗАКРОЙ КАССОВУЮ СМЕНУ'].join('\\n');const shift=db.cashShifts.filter(x=>x.status==='closed').sort((a,b)=>new Date(b.ended_at||b.started_at)-new Date(a.ended_at||a.started_at))[0];if(!shift)return ['КОНДУКТОР','КАССОВЫЙ ОТЧЁТ','НЕТ ЗАКРЫТЫХ КАССОВЫХ СМЕН'].join('\\n');const rows=db.tickets.filter(t=>!t.archived_at&&t.cash_shift_id===shift.id);return cashShiftReceipt(shift,rows)},
  toggleCashShift(){if(currentCashShift)return closeCashShift();return openCashShift()},
  prepareSale(config){
   if(!currentCashShift){toast('Сначала открой кассовую смену в меню аппарата','error');return null}
