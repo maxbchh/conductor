@@ -480,7 +480,7 @@ window.ConductorBeta = {
    const r=db.routes.find(z=>z.id===config.routeId&&!z.archived_at),a=Number(config.from),b=Number(config.to);
    if(!r||!Number.isInteger(a)||!Number.isInteger(b)||b<=a||b>=r.stops.length){toast('Проверь номера посадки и высадки','error');return null}
    const stops=b-a,segments=Array.isArray(r.segment_fares)?r.segment_fares:[],segmentTotal=segments.length>=b?segments.slice(a,b).reduce((sum,v)=>sum+Number(v||0),0):stops*Number(r.fare_per_stop||0),per=stops?segmentTotal/stops:0,total=Number((segmentTotal*mult*qty).toFixed(2));
-   if(window.__betaTrialPrintedRouteId!==config.routeId){toast('Сначала напечатай пробный билет со списком остановок','error');return null}
+   
    x={valid:true,r,a,b,stops,mult,per,qty,total,name:r.name,segmentTotal};
   }else{
    const price=Number(config.price||1.33),name=String(config.name||'Универсальный талон');
