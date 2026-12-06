@@ -323,18 +323,18 @@ function openRouteEditor(r){
  const isReturn=!!(r&&(r.direction==='return'||String(r.name||'').toLowerCase().endsWith(suffix)));
  const baseName=(r?.name||'').replace(/\s*\(обратный\)$/i,'').trim();
  const primaryStops=(r?.stops||[]),reverseStops=other?.stops||(r?[...primaryStops].reverse():[]);
- const hasReverse=!!other,defaultFare=Number(r?.fare_per_stop??.5);
+ const hasReverse=!!other,defaultFare=Number(r?.fare_per_stop??.5),primaryDirection=isReturn?'02':'01',reverseDirection=isReturn?'01':'02';
  const initialPrimary=Array.isArray(r?.segment_fares)&&r.segment_fares.length===Math.max(0,primaryStops.length-1)?r.segment_fares:primaryStops.slice(1).map(()=>defaultFare);
  const initialReverse=Array.isArray(other?.segment_fares)&&other.segment_fares.length===Math.max(0,reverseStops.length-1)?other.segment_fares:[...initialPrimary].reverse();
  showModal(
   '<p class="eyebrow">МАРШРУТНАЯ СЕТЬ</p><h2>'+(edit?'Изменить маршрут':'Новый маршрут')+'</h2>'+
   '<div class="field-grid"><label class="field full"><span>Номер маршрута</span><input id="rName" value="'+esc(baseName)+'"></label>'+
-  '<label class="field full"><span>Остановки направления 01 — по порядку, каждая с новой строки</span><textarea id="rStops" rows="8" placeholder="Вокзал; Центр; Парк">'+esc(primaryStops.join('\n'))+'</textarea></label></div>'+
-  '<div class="route-segment-editor"><div class="route-segment-head"><b>Цены перегонов · направление 01</b><button type="button" id="rRefreshSegments" class="secondary-btn">Обновить остановки</button></div><div id="rSegments"></div></div>'+
+  '<label class="field full"><span>Остановки направления '+primaryDirection+' — по порядку, каждая с новой строки</span><textarea id="rStops" rows="8" placeholder="Вокзал; Центр; Парк">'+esc(primaryStops.join('\n'))+'</textarea></label></div>'+
+  '<div class="route-segment-editor"><div class="route-segment-head"><b>Цены перегонов · направление '+primaryDirection+'</b><button type="button" id="rRefreshSegments" class="secondary-btn">Обновить остановки</button></div><div id="rSegments"></div></div>'+
   '<div class="route-reverse-option" style="margin-top:14px;padding:13px;border:1px solid var(--line,#dce5f2);border-radius:14px">'+
-  '<label style="display:flex;align-items:center;gap:9px;font-weight:700"><input id="rCreateReverse" type="checkbox" '+(hasReverse?'checked':'')+'> Использовать направление 02</label>'+
-  '<div id="rReverseEditor" style="margin-top:12px;'+(hasReverse?'':'display:none')+'"><label class="field full"><span>Остановки направления 02 — по порядку</span><textarea id="rReverseStops" rows="8" placeholder="Парк; Центр; Вокзал">'+esc(reverseStops.join('\n'))+'</textarea></label>'+
-  '<div class="route-segment-editor"><div class="route-segment-head"><b>Цены перегонов · направление 02</b><button type="button" id="rRefreshReverseSegments" class="secondary-btn">Обновить остановки</button></div><div id="rReverseSegments"></div></div></div></div>'+
+  '<label style="display:flex;align-items:center;gap:9px;font-weight:700"><input id="rCreateReverse" type="checkbox" '+(hasReverse?'checked':'')+'> Использовать направление '+reverseDirection</label>'+
+  '<div id="rReverseEditor" style="margin-top:12px;'+(hasReverse?'':'display:none')+'"><label class="field full"><span>Остановки направления '+reverseDirection+' — по порядку</span><textarea id="rReverseStops" rows="8" placeholder="Парк; Центр; Вокзал">'+esc(reverseStops.join('\n'))+'</textarea></label>'+
+  '<div class="route-segment-editor"><div class="route-segment-head"><b>Цены перегонов · направление '+reverseDirection</b><button type="button" id="rRefreshReverseSegments" class="secondary-btn">Обновить остановки</button></div><div id="rReverseSegments"></div></div></div></div>'+
   '<p class="hint">Цена задаётся отдельно для каждого перегона между соседними остановками. Стоимость поездки складывается из всех перегонов между посадкой и высадкой.</p>'+
   '<div class="modal-actions" style="display:flex;gap:8px;flex-wrap:wrap"><button id="saveRouteOnly" class="secondary-btn">Сохранить маршрут</button><button id="saveRoutePair" class="primary-btn">Сохранить маршрут и направление 02</button></div>'
  );
