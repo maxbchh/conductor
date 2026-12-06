@@ -267,30 +267,27 @@ function openCustomVoucher(){
  const x={valid:true,custom:true,r:{id:null,name:'Талон по своей цене',stops:['Талон по своей цене','Талон по своей цене']},a:0,b:1,stops:1,mult:1,per:Number(price.toFixed(2)),qty:1,total:Number(price.toFixed(2)),name:'Талон по своей цене'};
  openVoucherPayment(x);
 }
+function openCashPaymentModal(x,title,details,hint){
+ const quick=[1,2,5,10,20,50];
+ showModal('<p class="eyebrow">КАССОВЫЙ АППАРАТ · НАЛИЧНЫЕ</p><h2>'+esc(title)+'</h2><div class="payment-total">'+money(x.total)+'</div>'+details+'<label class="field"><span>Получено от пассажира (BYN)</span><input id="cashReceived" type="text" inputmode="decimal" autocomplete="off" value="'+Number(x.total).toFixed(2).replace('.',',')+'"></label><div class="quick-cash">'+quick.map(n=>'<button type="button" data-cash="'+n+'">'+n+' BYN</button>').join('')+'</div><div class="fare-summary"><div><small>К оплате</small><b>'+money(x.total)+'</b></div><div><small>Получено</small><b id="receivedValue">'+money(x.total)+'</b></div><div class="sum"><small>Сдача</small><b id="changeValue">0,00 BYN</b></div></div><div class="modal-actions"><button id="payCash" class="primary-btn">ПРИНЯТЬ НАЛИЧНЫЕ И ВЫДАТЬ БИЛЕТ</button></div><p class="hint">'+hint+'</p>');
+ const input=$('cashReceived'),cents=value=>Math.round(Number(String(value||'0').trim().replace(',','.'))*100);
+ const update=()=>{const received=Math.max(0,cents(input.value));$('receivedValue').textContent=money(received/100);$('changeValue').textContent=money(Math.max(0,received-Math.round(x.total*100))/100)};
+ input.addEventListener('input',update);
+ document.querySelectorAll('[data-cash]').forEach(button=>button.addEventListener('click',()=>{input.value=Number(button.dataset.cash).toFixed(2).replace('.',',');update()}));
+ $('payCash').onclick=()=>{const receivedCents=cents(input.value),totalCents=Math.round(x.total*100);if(receivedCents<totalCents){toast('Полученной суммы недостаточно. Введи сумму не меньше стоимости билета.','error');input.focus();return}completeSale(x,'cash',receivedCents/100,null)};
+}
 function openVoucherPayment(x){
- const cards=db.cards.map((c,i)=>'<option value="'+esc(c.id)+'" '+(i===0?'selected':'')+'>'+esc(c.holder)+' · '+money(c.balance)+'</option>').join('');
- const cardField=cards?'<label class="field"><span>Виртуальная карта</span><select id="cardForPayment">'+cards+'</select></label>':'<p class="hint">Нет сохранённых виртуальных карт. Создай карту в разделе «База данных».</p>';
- showModal('<p class="eyebrow">ПОДТВЕРЖДЕНИЕ ПОКУПКИ</p><h2>'+esc(x.name)+'</h2><div class="payment-total">'+money(x.total)+'</div><div class="trip-info"><div><small>Тип</small><b>'+esc(x.name)+'</b></div><div><small>Количество</small><b>'+x.qty+' шт.</b></div><div><small>Цена за штуку</small><b>'+money(x.per)+'</b></div></div><label class="field"><span>Получено наличными</span><input id="cashReceived" type="number" min="'+x.total+'" step=".01" value="'+x.total.toFixed(2)+'"></label><div class="quick-cash">'+[1,2,3,4,5,6,7,8,9,10,15,20,25,30,35,40,45,50].map(n=>'<button type="button" data-cash="'+n+'">'+n+'</button>').join('')+'</div>'+cardField+'<div class="fare-summary"><div><small>К оплате</small><b>'+money(x.total)+'</b></div><div><small>Получено</small><b id="receivedValue">'+money(x.total)+'</b></div><div class="sum"><small>Сдача</small><b id="changeValue">0,00 BYN</b></div></div><div class="payment-methods"><button id="payCash" class="primary-btn">Наличными</button><button id="payCard" class="secondary-btn" '+(cards?'':'disabled')+'>Оплатить картой</button></div><p class="hint">'+(x.universal?'Талон действует как универсальный проездной документ и не привязан к маршруту или остановкам.':x.product?'Товар найден в каталоге сайта QR. Продажа и оплата будут записаны в кассовую смену Кондуктора.':'Стоимость каждого талона указана вручную. Покупка не привязана к маршруту и остановкам.')+'</p>');
- const input=$('cashReceived');
- function change(){const received=Math.max(0,Number(input.value)||0);$('receivedValue').textContent=money(received);$('changeValue').textContent=money(Math.max(0,received-x.total))}
- input.addEventListener('input',change);
- document.querySelectorAll('[data-cash]').forEach(b=>b.addEventListener('click',()=>{input.value=Number(b.dataset.cash).toFixed(2);change()}));
- $('payCash').onclick=()=>{const received=Number(input.value)||0;if(received+0.00001<x.total){toast('Недостаточно наличных','error');return}completeSale(x,'cash',received,null)};
- $('payCard').onclick=()=>{const id=$('cardForPayment')?.value;if(!id){toast('Создай виртуальную карту','error');return}completeSale(x,'card',x.total,id)};
+ const details='<div class="trip-info"><div><small>Тип</small><b>'+esc(x.name)+'</b></div><div><small>Количество</small><b>'+x.qty+' шт.</b></div><div><small>Цена за штуку</small><b>'+money(x.per)+'</b></div></div>';
+ const hint=x.universal?'Универсальный талон не привязан к маршруту и остановкам.':x.product?'Товар распознан через QR-каталог. После приёма наличных продажа запишется в кассовую смену.':'Стоимость талона введена вручную.';
+ openCashPaymentModal(x,x.name,details,hint);
 }
 async function openPayment(){
  if(!currentCashShift){toast('Сначала открой кассовую смену в разделе «Касса»','error');return}
  const x=updateFare();if(!x.valid){toast('Выбери маршрут и остановку назначения','error');return}
  if(currentShift&&currentShift.route_id!==x.r.id){await assignShiftRoute(x.r.id);if(currentShift.route_id!==x.r.id)return}
  const fareName=x.mult===.5?'Льготный':x.mult===.75?'Школьный':'Полный';
- const cards=db.cards.map((c,i)=>'<option value="'+esc(c.id)+'" '+(i===0?'selected':'')+'>'+esc(c.holder)+' · '+money(c.balance)+'</option>').join('');
- showModal('<p class="eyebrow">ПОДТВЕРЖДЕНИЕ ПОКУПКИ</p><h2>Оплата билета</h2><div class="payment-total">'+money(x.total)+'</div><div class="trip-info"><div><small>Маршрут</small><b>'+esc(x.r.name)+'</b></div><div><small>Путь</small><b>'+esc(x.r.stops[x.a])+' → '+esc(x.r.stops[x.b])+'</b></div><div><small>Тариф · количество</small><b>'+fareName+' · '+x.qty+'</b></div></div><label class="field"><span>Получено наличными</span><input id="cashReceived" type="number" min="'+x.total+'" step=".01" value="'+x.total.toFixed(2)+'"></label><div class="quick-cash">'+[1,2,3,4,5,6,7,8,9,10,15,20,25,30,35,40,45,50].map(n=>'<button type="button" data-cash="'+n+'">'+n+'</button>').join('')+'</div><label class="field"><span>Виртуальная карта</span><select id="cardForPayment">'+(cards||'<option value="">Нет сохранённых карт</option>')+'</select></label><div class="fare-summary"><div><small>К оплате</small><b>'+money(x.total)+'</b></div><div><small>Получено</small><b id="receivedValue">'+money(x.total)+'</b></div><div class="sum"><small>Сдача</small><b id="changeValue">0,00 BYN</b></div></div><div class="payment-methods"><button id="payCash" class="primary-btn">Наличными</button><button id="payCard" class="secondary-btn">Оплатить картой</button></div><p class="hint">Карта виртуальная, только для игровой симуляции. Настоящие банковские платежи не выполняются.</p>');
- const input=$('cashReceived');
- function change(){const received=Math.max(0,Number(input.value)||0);$('receivedValue').textContent=money(received);$('changeValue').textContent=money(Math.max(0,received-x.total))}
- input.addEventListener('input',change);
- document.querySelectorAll('[data-cash]').forEach(b=>b.addEventListener('click',()=>{input.value=Number(b.dataset.cash).toFixed(2);change()}));
- $('payCash').onclick=()=>{const received=Number(input.value)||0;if(received+0.00001<x.total){toast('Недостаточно наличных','error');return}completeSale(x,'cash',received,null)};
- $('payCard').onclick=()=>{const id=$('cardForPayment').value;if(!id){toast('Создай или выбери виртуальную карту','error');return}completeSale(x,'card',x.total,id)};
+ const details='<div class="trip-info"><div><small>Маршрут</small><b>'+esc(x.r.name)+'</b></div><div><small>Путь</small><b>'+esc(x.r.stops[x.a])+' → '+esc(x.r.stops[x.b])+'</b></div><div><small>Тариф · количество</small><b>'+fareName+' · '+x.qty+'</b></div></div>';
+ openCashPaymentModal(x,'Оплата билета',details,'Только наличные. Сдача рассчитывается автоматически.');
 }
 async function completeSale(x,method,received,cardId){
  const betaMode=!!window.__betaPaymentActive;const button=betaMode?{disabled:false,textContent:''}:(method==='cash'?$ ('payCash'):$ ('payCard'));button.disabled=true;button.textContent='Проверка оплаты…';
@@ -464,14 +461,11 @@ let betaPaymentTicket=null;
 function openBetaVoucherPayment(x){
  betaPaymentTicket=x;
  const panel=$('beta-payment');if(!panel)return;
- const cards=db.cards.map((c,i)=>'<option value="'+esc(c.id)+'" '+(i===0?'selected':'')+'>'+esc(c.holder)+' · '+money(c.balance)+'</option>').join('');
- panel.innerHTML='<p class="eyebrow">ОПЛАТА · КАССОВЫЙ АППАРАТ</p><h3>'+esc(x.name)+'</h3><div class="beta-payment-total">'+money(x.total)+'</div><label class="field"><span>Получено наличными</span><input id="betaCashReceived" type="number" min="'+x.total+'" step=".01" value="'+x.total.toFixed(2)+'"></label><div class="beta-payment-quick">'+[1,2,3,4,5,6,7,8,9,10,15,20,25,30,35,40,45,50].map(n=>'<button type="button" data-beta-cash="'+n+'">'+n+'</button>').join('')+'</div><label class="field"><span>Виртуальная карта</span><select id="betaCardForPayment">'+(cards||'<option value="">Нет сохранённых карт</option>')+'</select></label><div class="beta-payment-summary"><span>Сдача</span><b id="betaChangeValue">0,00 BYN</b></div><div class="beta-payment-actions"><button id="betaPayCash" class="primary-btn">НАЛИЧНЫЕ</button><button id="betaPayCard" class="secondary-btn" '+(cards?'':'disabled')+'>КАРТА</button></div><button id="betaPaymentCancel" class="beta-cancel" type="button">ОТМЕНА</button>';
+ panel.innerHTML='<p class="eyebrow">НАЛИЧНЫЙ РАСЧЁТ · КАССОВЫЙ АППАРАТ</p><h3>'+esc(x.name)+'</h3><div class="beta-payment-total">'+money(x.total)+'</div><label class="field"><span>Получено наличными (BYN)</span><input id="betaCashReceived" type="text" inputmode="decimal" value="'+Number(x.total).toFixed(2).replace('.',',')+'"></label><div class="beta-payment-summary"><span>Сдача</span><b id="betaChangeValue">0,00 BYN</b></div><div class="beta-payment-actions"><button id="betaPayCash" class="primary-btn">ПРИНЯТЬ НАЛИЧНЫЕ</button></div><button id="betaPaymentCancel" class="beta-cancel" type="button">ОТМЕНА</button>';
  panel.hidden=false;window.__betaPaymentActive=true;
- const input=$('betaCashReceived'),change=()=>{$('betaChangeValue').textContent=money(Math.max(0,(Number(input.value)||0)-x.total))};
+ const input=$('betaCashReceived'),cents=value=>Math.round(Number(String(value||'0').trim().replace(',','.'))*100),change=()=>{$('betaChangeValue').textContent=money(Math.max(0,cents(input.value)-Math.round(x.total*100))/100)};
  input.addEventListener('input',change);
- panel.querySelectorAll('[data-beta-cash]').forEach(b=>b.addEventListener('click',()=>{input.value=Number(b.dataset.betaCash).toFixed(2);change()}));
- $('betaPayCash').onclick=()=>{const received=Number(input.value)||0;if(received+0.00001<x.total){toast('Недостаточно наличных','error');return}completeSale(x,'cash',received,null)};
- $('betaPayCard').onclick=()=>{const id=$('betaCardForPayment').value;if(!id){toast('Создай виртуальную карту','error');return}completeSale(x,'card',x.total,id)};
+ $('betaPayCash').onclick=()=>{const received=cents(input.value);if(received<Math.round(x.total*100)){toast('Недостаточно наличных','error');return}completeSale(x,'cash',received/100,null)};
  $('betaPaymentCancel').onclick=()=>{panel.hidden=true;panel.innerHTML='';window.__betaPaymentActive=false;betaPaymentTicket=null;toast('Оплата отменена','info')};
 }
 
