@@ -304,7 +304,7 @@ async function completeSale(x,method,received,cardId){
   }
   db.tickets.push(...data);lastTickets=data;renderTicket(data[data.length-1]);  try{const receiptText=latestTicketCopyText(data[data.length-1]);if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(receiptText);else{const field=document.createElement('textarea');field.value=receiptText;field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();document.execCommand('copy');field.remove()}}catch(copyError){console.warn('Автокопирование чека недоступно:',copyError)}
   window.dispatchEvent(new CustomEvent('conductor:ticket-issued',{detail:{ticket:data[data.length-1],text:latestTicketCopyText(data[data.length-1])}}));
-if(betaMode){window.__betaPaymentActive=false;betaPaymentTicket=null}else closeModal();renderStats();renderTickets();renderCards();
+if(betaMode){window.__betaPaymentActive=false;betaPaymentTicket=null}else closeModal();renderStats();if($('view-database')?.classList.contains('active')&&$('db-tickets')?.classList.contains('active'))renderTickets();if(method==='card')renderCards();
   toast(method==='card'?'Оплата прошла · билет № '+data[0].ticket_number:'Оплата принята · билет № '+data[0].ticket_number,'success');
  }catch(e){console.error(e);button.disabled=false;button.textContent=betaMode?(method==='cash'?'НАЛИЧНЫЕ':'КАРТА'):(method==='cash'?'Наличными':'Оплатить картой');toast('Оплата не прошла: '+(e.message||'ошибка базы'),'error');if(betaMode)window.dispatchEvent(new CustomEvent('conductor:ticket-payment-error',{detail:{message:e.message||'Ошибка оплаты'}}));return false}
  return true;
@@ -446,7 +446,44 @@ async function loadData(){
  if(currentShift){const activeRoute=db.routes.find(r=>r.id===currentShift.route_id&&!r.archived_at);if(activeRoute){const max=activeRoute.stops.length-1,current=Math.max(0,Math.min(Number(currentShift.current_stop_index||0),max)),end=Math.max(current,Math.min(Number(currentShift.end_stop_index??max),max));if(current!==currentShift.current_stop_index||end!==currentShift.end_stop_index){const fixed=await client.from('conductor_shifts').update({current_stop_index:current,end_stop_index:end}).eq('id',currentShift.id).select().single();if(!fixed.error){currentShift=fixed.data;db.shifts=db.shifts.map(s=>s.id===fixed.data.id?fixed.data:s)}}}}
  setCloud('База синхронизирована','ok');renderAll();renderGameClock();
 }
-function startRealtime(){if(realtimeChannel)return;realtimeChannel=client.channel('conductor-live-sync').on('postgres_changes',{event:'*',schema:'public'},payload=>{if(!String(payload.table||'').startsWith('conductor_')||realtimeLoading)return;clearTimeout(realtimeRefreshTimer);realtimeRefreshTimer=setTimeout(async()=>{if(realtimeLoading)return;realtimeLoading=true;try{await loadData()}catch(e){console.error('Realtime refresh failed',e);setCloud('Ошибка синхронизации','error')}finally{realtimeLoading=false}},350)}).subscribe((status,error)=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.error('Conductor Realtime:',status,error)});}
+function refreshRealtimeRow(list,row,key){
+ if(!row)return list;
+ const index=list.findIndex(x=>String(x[key])===String(row[key]));
+ if(index>=0){list[index]={...list[index],...row};return list}
+ list.push(row);return list;
+}
+function handleRealtimePayload(payload){
+ const table=payload.table,event=payload.eventType||payload.eventType||'';
+ if(table==='conductor_tickets'){
+  const row=payload.new&&Object.keys(payload.new).length?payload.new:null,old=payload.old||{};
+  if(event==='DELETE'){db.tickets=db.tickets.filter(t=>String(t.ticket_number)!==String(old.ticket_number));}
+  else if(row)refreshRealtimeRow(db.tickets,row,'ticket_number');
+  if(row&&(!lastTicket||Number(row.ticket_number)>=Number(lastTicket.ticket_number))&&row.source==='site')renderTicket(row);
+  renderStats();if($('view-database')?.classList.contains('active')&&$('db-tickets')?.classList.contains('active'))renderTickets();
+  return;
+ }
+ if(table==='conductor_cash_shifts'){
+  const row=payload.new&&Object.keys(payload.new).length?payload.new:null,old=payload.old||{};
+  if(event==='DELETE')db.cashShifts=db.cashShifts.filter(x=>x.id!==old.id);
+  else if(row)refreshRealtimeRow(db.cashShifts,row,'id');
+  currentCashShift=db.cashShifts.find(x=>x.status==='open')||null;renderInfo();renderStats();return;
+ }
+ if(table==='conductor_game_clock'){if(payload.new&&Object.keys(payload.new).length)gameClockState=payload.new;renderGameClock();return}
+ if(table==='conductor_shifts'){
+  const row=payload.new&&Object.keys(payload.new).length?payload.new:null,old=payload.old||{};
+  if(event==='DELETE')db.shifts=db.shifts.filter(x=>x.id!==old.id);else if(row)refreshRealtimeRow(db.shifts,row,'id');
+  currentShift=db.shifts.find(x=>x.status==='open')||null;renderInfo();renderHistory();updateSaleStops();syncTripStops();return;
+ }
+ clearTimeout(realtimeRefreshTimer);
+ realtimeRefreshTimer=setTimeout(async()=>{if(realtimeLoading)return;realtimeLoading=true;try{await loadData()}catch(e){console.error('Realtime refresh failed',e);setCloud('Ошибка синхронизации','error')}finally{realtimeLoading=false}},900);
+}
+function startRealtime(){
+ if(realtimeChannel)return;
+ realtimeChannel=client.channel('conductor-live-sync').on('postgres_changes',{event:'*',schema:'public'},payload=>{
+  if(!String(payload.table||'').startsWith('conductor_'))return;
+  handleRealtimePayload(payload);
+ }).subscribe((status,error)=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.error('Conductor Realtime:',status,error)});
+}
 
 
 let betaPaymentTicket=null;
@@ -498,7 +535,7 @@ function init(){
  $('realClock').textContent=new Date().toLocaleTimeString('ru-RU');renderGameClock();setInterval(()=>{$('realClock').textContent=new Date().toLocaleTimeString('ru-RU');renderGameClock()},1000);
  document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.tab)));
  document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.goto)));
- document.querySelectorAll('.db-tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.db-tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.db-view').forEach(x=>x.classList.toggle('active',x.id==='db-'+b.dataset.dbtab))}));
+ document.querySelectorAll('.db-tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.db-tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.db-view').forEach(x=>x.classList.toggle('active',x.id==='db-'+b.dataset.dbtab));if(b.dataset.dbtab==='tickets')renderTickets()}));
  $('saleRoute').onchange=()=>{updateSaleStops();if(currentShift&&$('saleRoute').value&&currentShift.route_id!==$('saleRoute').value)assignShiftRoute($('saleRoute').value)};$('saleFrom').onchange=()=>{if(!currentShift)updateSaleStops();else updateFare()};$('saleTo').onchange=updateFare;$('saleFare').onchange=updateFare;$('saleQty').oninput=updateFare;
  $('qtyMinus').onclick=()=>{$('saleQty').value=Math.max(1,Number($('saleQty').value)-1);updateFare()};$('qtyPlus').onclick=()=>{$('saleQty').value=Math.min(20,Number($('saleQty').value)+1);updateFare()};
  $('copyLatestTicket').onclick=copyLatestTicket;$('openPayment').onclick=openPayment;$('openQrScannerTab').onclick=openCatalogScanner;$('openUniversalVoucher').addEventListener('click',()=>{try{openUniversalVoucher()}catch(e){console.error('Ошибка открытия универсального талона',e);toast('Не удалось открыть оплату: '+(e.message||'ошибка'),'error')}});$('printTicket').onclick=()=>ticketPrint(lastTickets.length?lastTickets:lastTicket);$('showPhoneQr').onclick=showPhoneQr;$('addScheduleFolder').onclick=()=>{const f=prompt('Название папки маршрута, например 102:');if(!f)return;activeScheduleFolder=f.trim();editSchedule(null)};$('scheduleFolders').onclick=e=>{const b=e.target.closest('[data-folder]');if(b){activeScheduleFolder=b.dataset.folder;renderSchedules()}};$('scheduleEntries').onclick=e=>{const add=e.target.closest('#addScheduleText'),edit=e.target.closest('[data-edit-schedule]'),dir=e.target.closest('[data-schedule-direction]');if(add)editSchedule(null);if(edit)editSchedule(db.schedules.find(s=>s.id===edit.dataset.editSchedule));if(dir){const x=db.schedules.find(s=>s.id===dir.dataset.scheduleDirection);if(x){const back=dir.dataset.direction==='back',pre=$('scheduleEntries').querySelector('[data-schedule-view="'+x.id+'"]');if(pre)pre.textContent=back?(x.return_body||reverseScheduleBody(x.body)):x.body;dir.parentElement.querySelectorAll('[data-schedule-direction]').forEach(b=>b.classList.toggle('active',b===dir))}}};$('tripScheduleFolder').onchange=renderTripScheduleOptions;
