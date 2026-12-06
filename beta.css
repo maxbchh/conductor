@@ -98,3 +98,24 @@
 @media(max-width:480px){.route-segment-row{grid-template-columns:minmax(0,1fr) 112px;gap:6px}.route-segment-row input{width:70px}}
 
 .beta-paper-line{min-height:1.35em;}
+
+
+/* Virtual receipt: paper stays inside the printer window, exits upward and tears cleanly */
+.beta-printer{overflow:visible!important;min-height:0!important;height:auto!important;display:flex!important;flex-direction:column!important}
+.beta-paper-window{position:relative!important;height:285px!important;min-height:285px!important;flex:0 0 285px!important;display:block!important;overflow:hidden!important;padding:0!important;border-radius:6px!important}
+.beta-paper-roll{position:absolute!important;left:10%!important;right:10%!important;bottom:0!important;top:auto!important;width:80%!important;max-height:100%!important;min-height:0!important;height:auto!important;margin:0!important;box-sizing:border-box!important;padding:10px 7px!important;overflow:hidden!important;transform:translateY(102%)!important;transition:transform .75s cubic-bezier(.18,.72,.24,1),opacity .35s ease!important;transform-origin:bottom center!important;z-index:2!important}
+.beta-paper-roll.printing{transform:translateY(0)!important}
+.beta-paper-roll.torn{transform:translateY(102%)!important;opacity:0!important}
+.beta-paper-line{font-size:1em!important;line-height:1.16!important;min-height:0!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important}
+.beta-paper-brand{font-size:1.05em!important;line-height:1.15!important;padding-bottom:5px!important;margin-bottom:5px!important}
+.beta-paper-lip{position:relative!important;margin-top:8px!important;z-index:3!important}
+.beta-paper-slot{position:relative!important;margin-top:0!important;z-index:4!important}
+.beta-tear{position:relative!important;left:auto!important;bottom:auto!important;transform:none!important;align-self:center!important;flex:0 0 24px!important;margin-top:-1px!important;z-index:5!important}
+.beta-copy-stops{position:relative!important;z-index:5!important;flex:0 0 auto!important;margin-top:10px!important}
+@media(max-width:560px){
+ .beta-paper-window{height:170px!important;min-height:170px!important;flex-basis:170px!important}
+ .beta-paper-roll{left:5%!important;right:5%!important;width:90%!important;padding:6px 4px!important}
+ .beta-paper-line{line-height:1.1!important}
+ .beta-paper-lip{height:22px!important}
+ .beta-tear{height:20px!important}
+}
