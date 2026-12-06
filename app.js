@@ -212,7 +212,7 @@ function latestTicketCopyText(t=lastTicket){
  }else lines.push(universal?'Действителен для поездки':'Талон по своей цене');
  if(t.fare_type)lines.push('Тариф: '+t.fare_type);
  lines.push('СУММА: '+amount+' BYN','------------------------------',t.issued_at?new Date(t.issued_at).toLocaleString('ru-RU'):new Date().toLocaleString('ru-RU'));
- return lines.join('\\n');
+ return lines.join('\n');
 }
 function renderLatestTicket(t=lastTicket){
  const content=$('latestTicketContent'),copy=$('copyLatestTicket');if(!content)return;
