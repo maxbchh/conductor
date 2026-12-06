@@ -9,8 +9,8 @@
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script src="https://unpkg.com/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
-<script defer src="./app.js?v=cash-shift-receipt-20261206"></script>
-<script defer src="./beta.js?v=qr-terminal-20261206"></script>
+<script defer src="./app.js?v=qr-scanner-tab-20261206"></script>
+<script defer src="./beta.js?v=qr-scanner-tab-20261206"></script>
 </head>
 <body>
 <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
@@ -27,6 +27,7 @@
  <button class="tab" data-tab="gameclock"><span>◷</span> Игровое время</button>
  <button class="tab" data-tab="database"><span>▤</span> База данных</button><button class="tab" data-tab="news"><span>▣</span> Новости</button>
  <button class="tab" data-tab="cash-beta"><span>▣</span> Касса БЕТА</button>
+ <button class="tab" data-tab="qr-scanner"><span>▦</span> Сканер QR</button>
 </nav>
 <main>
 <section id="view-cash" class="view active">
@@ -45,8 +46,6 @@
    <div class="fare-summary"><div><small>Остановок</small><b id="stopCount">—</b></div><div><small>Цена за остановку</small><b id="farePerStop">—</b></div><div class="sum"><small>К оплате</small><b id="saleTotal">0,00 BYN</b></div></div>
    <button id="openPayment" class="primary-btn" type="button">Перейти к оплате <span>→</span></button>
    <button id="openUniversalVoucher" class="secondary-btn" type="button">🎫 Универсальный талон · 1,33 BYN</button>
-   <button id="scanCatalogProduct" class="secondary-btn" type="button">📷 Сканировать товар из QR-каталога</button>
-   <div class="field-grid" style="margin-top:12px"><label class="field"><span>Стоимость отдельного талона (BYN)</span><input id="customVoucherPrice" type="number" min="0.01" max="100000" step="0.01" placeholder="Например, 1,50"></label><div style="display:flex;align-items:end"><button id="openCustomVoucher" class="secondary-btn" type="button">🎟️ Продать по своей цене</button></div></div>
    <p class="hint">Билет будет записан в базу только после подтверждения оплаты.</p>
   </div>
   <aside class="side-column">
@@ -107,6 +106,7 @@
  <div class="glass panel"><div class="panel-head"><div><p class="eyebrow">ВОССТАНОВЛЕНИЕ</p><h2>Архив удалённых записей</h2></div></div><div id="archiveList"></div></div>
 </section>
 
+<section id="view-qr-scanner" class="view"><div class="page-heading"><div><p class="eyebrow">QR-КАТАЛОГ</p><h1>Сканер QR-кодов</h1><p class="muted">Сканирование товара из каталога сайта QR</p></div></div><div class="glass panel" style="max-width:620px;margin:0 auto;text-align:center;padding:28px"><button id="openQrScannerTab" class="primary-btn" type="button">📷 Открыть сканер QR-кодов</button></div></section>
 <section id="view-cash-beta" class="view beta-view">
  <div class="page-heading"><div><p class="eyebrow">ЭКСПЕРИМЕНТАЛЬНЫЙ РЕЖИМ</p><h1>Кондукторская касса · БЕТА</h1><p class="muted">Интерактивная модель аппарата с экраном, клавиатурой и чековым принтером</p></div><span class="context-chip">Тестовый интерфейс</span></div>
  <div class="beta-workspace">
@@ -137,7 +137,6 @@
    </div>
    <div class="beta-device-caption">Клавиши: Enter — итог · Esc — отмена · R — рейс · B — посадка · V — высадка · M — меню · P — оплата · ← → — курсор · Insert — в начало</div>
   </div>
-  <div class="beta-quick-sales"><button id="betaScanQr" class="secondary-btn" type="button">📷 Сканировать QR-товар</button><button id="betaUniversalVoucher" class="secondary-btn" type="button">🎫 Универсальный талон · 1,33 BYN</button><label class="field"><span>Своя цена (BYN)</span><input id="betaCustomPrice" inputmode="decimal" placeholder="Например, 1,50"></label><button id="betaCustomVoucher" class="primary-btn compact" type="button">Продать по своей цене</button></div>
  </div>
  </section>
 
