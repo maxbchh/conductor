@@ -23,7 +23,8 @@ async function openRoute(){if(!route){startRouteSelection();return}const d=getDa
 function stopName(index){return route?.stops?.[index]||'—'}
 function numberEntry(digit){
  beep(1250,.04);
- if(stage==='directionPicker'){const direction=digit==='1'?'outbound':digit==='2'?'return':null;if(!direction){screen('ВЫБЕРИ 01 ИЛИ 02','1 — ПРЯМОЕ · 2 — ОБРАТНОЕ','НАПРАВЛЕНИЕ');return}route=selectedRouteGroup?.[direction]||null;if(!route){screen('НЕТ ЭТОГО НАПРАВЛЕНИЯ','ПРОВЕРЬ МАРШРУТ В БАЗЕ ДАННЫХ','ОШИБКА');return}trialPrintedRouteId=null;window.__betaTrialPrintedRouteId=null;stage='printPrompt';screen('МАРШРУТ '+selectedRouteGroup.name+' · '+(direction==='outbound'?'01':'02'),'НАПЕЧАТАТЬ ПРОБНЫЙ БИЛЕТ?','ПРОБНАЯ ПЕЧАТЬ');return}\n if(stage==='routePicker'){return}
+ if(stage==='directionPicker'){const direction=digit==='1'?'outbound':digit==='2'?'return':null;if(!direction){screen('ВЫБЕРИ 01 ИЛИ 02','1 — ПРЯМОЕ · 2 — ОБРАТНОЕ','НАПРАВЛЕНИЕ');return}route=selectedRouteGroup?.[direction]||null;if(!route){screen('НЕТ ЭТОГО НАПРАВЛЕНИЯ','ПРОВЕРЬ МАРШРУТ В БАЗЕ ДАННЫХ','ОШИБКА');return}trialPrintedRouteId=null;window.__betaTrialPrintedRouteId=null;stage='printPrompt';screen('МАРШРУТ '+selectedRouteGroup.name+' · '+(direction==='outbound'?'01':'02'),'НАПЕЧАТАТЬ ПРОБНЫЙ БИЛЕТ?','ПРОБНАЯ ПЕЧАТЬ');return}
+ if(stage==='routePicker'){return}
  if(stopMode){
   if(stopBuffer.length>=2)return;
   stopBuffer+=digit;
