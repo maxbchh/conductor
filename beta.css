@@ -83,3 +83,5 @@
 .beta-printer{min-height:320px!important}
 .beta-copy-stops{font-size:8px!important}
 @media(max-width:560px){.beta-device{grid-template-columns:minmax(0,1fr) minmax(110px,.48fr)!important;gap:5px!important;padding:6px!important}.beta-lcd{height:130px!important}.beta-lcd-main{font-size:15px!important}.beta-lcd-amount{font-size:23px!important}.beta-keys{gap:3px!important}.beta-keys .bk{height:39px!important;font-size:7px!important}.beta-printer{min-height:270px!important}.beta-paper-window{height:170px!important}}
+
+.beta-lcd-bottom{white-space:normal!important;overflow-wrap:anywhere!important;max-height:23px!important}
