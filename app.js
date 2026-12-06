@@ -408,13 +408,15 @@ async function assignShiftRoute(routeId){
  currentShift=q.data;db.shifts=db.shifts.map(s=>s.id===q.data.id?q.data:s);$('saleRoute').value=route.id;$('liveRoute').value=route.id;syncTripStops();updateSaleStops();renderInfo();renderHistory();toast('Маршрут '+cleanRouteDisplayName(route.name)+' · направление '+routeDirectionDisplay(route)+' назначен');
 }
 async function nextStop(){if(!currentShift){toast('Рейс не открыт','error');return}const route=activeTripRoute();if(!route||!Array.isArray(route.stops)){toast('Сначала назначь маршрут','error');return}const current=Number(currentShift.current_stop_index||0),end=Math.min(Number(currentShift.end_stop_index??route.stops.length-1),route.stops.length-1);if(current>=end){toast('Достигнута конечная остановка рейса','error');return}try{const next=current+1;const q=await client.from('conductor_shifts').update({current_stop_index:next}).eq('id',currentShift.id).eq('status','open').select().single();if(q.error)throw q.error;currentShift=q.data;db.shifts=db.shifts.map(s=>s.id===q.data.id?q.data:s);$('saleRoute').value=route.id;renderInfo();updateSaleStops();syncTripStops();renderHistory();toast('Следующая остановка: '+route.stops[next],'success')}catch(e){toast('Не удалось перейти к следующей остановке: '+e.message,'error')}}
+function tripShiftReceipt(shift,route,tickets){const rows=(tickets||[]).filter(t=>!t.archived_at),cash=rows.filter(t=>t.payment_method==='cash').reduce((n,t)=>n+Number(t.amount||0),0),card=rows.filter(t=>t.payment_method==='card').reduce((n,t)=>n+Number(t.amount||0),0),total=cash+card,stamp=v=>v?new Date(v).toLocaleString('ru-RU'):'—',line='--------------------------------';return ['КАССА BELTAX · КСАТ-04','ОТЧЁТ ПО ПОЕЗДКЕ','МАРШРУТ: '+(route?.name||shift?.route_name||'—'),'АВТОБУС: '+(shift?.vehicle_label||'—'),'НАЧАЛО: '+stamp(shift?.started_at||shift?.created_at),'ОКОНЧАНИЕ: '+stamp(shift?.ended_at),line,'ПРОДАНО БИЛЕТОВ: '+rows.length,'НАЛИЧНЫЕ: '+money(cash),'КАРТА: '+money(card),'ОБЩАЯ ВЫРУЧКА: '+money(total),line,'ОТЧЁТ ЗА ЗАВЕРШЁННУЮ ПОЕЗДКУ'].join('\\n')}
 async function endShift(){
  if(!currentShift)return;
  try{
-  const closingId=currentShift.id;const q=await client.rpc('conductor_close_shift',{p_shift_id:closingId});if(q.error)throw q.error;
+  const closingId=currentShift.id,route=activeTripRoute();const q=await client.rpc('conductor_close_shift',{p_shift_id:closingId});if(q.error)throw q.error;
   const closed=typeof q.data==='string'?JSON.parse(q.data):q.data;db.shifts=db.shifts.map(s=>s.id===closingId?closed:s);
   const vehicle=db.vehicles.find(v=>v.id===closed.vehicle_id);if(vehicle){vehicle.status=vehicle.previous_status||closed.previous_vehicle_status||'В эксплуатации';vehicle.previous_status=null}
-  currentShift=null;renderAll();toast('Смена завершена атомарно и сохранена');
+  const tripTickets=db.tickets.filter(t=>!t.archived_at&&t.shift_id===closingId),tripReport=tripShiftReceipt(closed,route,tripTickets);
+  currentShift=null;renderAll();window.dispatchEvent(new CustomEvent('conductor:trip-shift-closed',{detail:{text:tripReport,shift:closed}}));toast('Поездка завершена · отчёт напечатан на чековой ленте');
  }catch(e){toast('Ошибка завершения смены: '+e.message)}
 }
 function reverseScheduleBody(body){return String(body||'').split(/\r?\n/).filter(x=>x.trim()).reverse().map(line=>line.includes('\t')?line.split('\t')[0].trim():line.trim()).join('\n')}
