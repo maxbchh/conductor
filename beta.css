@@ -143,3 +143,12 @@
 .beta-quick-sales .field{min-width:150px;max-width:190px;margin:0}
 .beta-quick-sales .field input{min-height:42px}
 @media(max-width:620px){.beta-quick-sales{align-items:stretch;display:grid;grid-template-columns:1fr 1fr}.beta-quick-sales .field{max-width:none;min-width:0}.beta-quick-sales>.primary-btn,.beta-quick-sales>.secondary-btn{width:100%;font-size:12px}}
+
+/* High-contrast enlarged LCD and cash amounts */
+.beta-lcd{height:184px!important}
+.beta-lcd-glass{grid-template-rows:17px minmax(0,1fr) auto 54px!important;background:linear-gradient(180deg,#f0cf79,#d5aa4f 75%,#edc66c)!important;color:#100d07!important;border-color:#1b160d!important;box-shadow:inset 0 0 0 1px #fff5!important}
+.beta-lcd-main{font-size:clamp(29px,3.2vw,40px)!important;line-height:1.04!important;font-weight:900!important;color:#090704!important;text-shadow:0 1px 0 #fff4!important}
+.beta-lcd-bottom{font-size:clamp(14px,1.3vw,17px)!important;font-weight:900!important;color:#171006!important;max-height:34px!important}
+.beta-lcd-amount{font-size:clamp(48px,5vw,62px)!important;font-weight:1000!important;color:#080602!important;letter-spacing:-1.5px!important;text-shadow:0 1px 0 #fff4!important}
+.beta-keys .bk.num{font-size:clamp(27px,2.7vw,35px)!important;font-weight:1000!important}
+@media(max-width:560px){.beta-lcd{height:168px!important}.beta-lcd-glass{grid-template-rows:14px minmax(0,1fr) auto 46px!important}.beta-lcd-main{font-size:clamp(24px,6vw,32px)!important}.beta-lcd-bottom{font-size:12px!important}.beta-lcd-amount{font-size:42px!important}.beta-keys .bk.num{font-size:26px!important}}
