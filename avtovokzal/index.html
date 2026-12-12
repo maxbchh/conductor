@@ -2967,6 +2967,7 @@ let lastTs = 0;
 function frame(ts){
   requestAnimationFrame(frame);
   if(document.hidden) return;
+  if(lastTs && ts-lastTs<33) return;
   const dt = lastTs ? Math.min(.1,(ts-lastTs)/1000) : 0;
   lastTs = ts;
   const blink = Math.floor(ts/560)%2;
