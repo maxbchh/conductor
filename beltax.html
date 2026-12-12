@@ -90,8 +90,8 @@ body{
 @media(max-width:640px){.mat-title small{display:none}}
 
 /* ---------- device scale box ---------- */
-.scale-box{position:relative;width:min(620px,100%);margin:40px auto 8px}
-.device{position:absolute;top:46px;left:0;width:620px;height:540px;transform-origin:top left;
+.scale-box{position:relative;width:min(712px,100%);margin:26px auto 8px;overflow:visible}
+.device{position:absolute;top:46px;left:92px;width:620px;height:540px;transform-origin:top left;
   border-radius:20px;
   background:
     radial-gradient(420px 200px at 30% 0%, rgba(255,255,255,.07), transparent 60%),
@@ -134,7 +134,6 @@ body{
 
 /* cables */
 .cables{position:absolute;left:-92px;top:-10px;width:130px;height:430px;z-index:0;pointer-events:none}
-@media(max-width:760px){.cables{display:none}}
 
 /* left column: lcd + keys */
 .left{position:absolute;left:18px;top:30px;width:322px}
@@ -327,7 +326,7 @@ html,body{width:100%;height:auto!important;min-height:0!important;margin:0;backg
 .scale-box{width:100%;max-width:620px;margin:0;position:relative;overflow:visible;height:586px}
 .device{top:46px;left:0;transform-origin:top left;}
 .cables{display:block!important;left:-92px;top:-8px;}
-@media(max-width:700px){.wrap{padding:8px 6px!important;margin:0 auto!important}.mat{padding:0 0 0 78px!important;margin:0!important;min-height:0!important;overflow:visible!important}.scale-box{width:100%;max-width:none;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x;margin:14px 0 0!important}.scale-box .device{left:78px;top:14px}.scale-box .cables{display:block!important;left:-78px;top:-8px;transform:none;width:130px;height:430px}.scale-box::-webkit-scrollbar{height:5px}.key{touch-action:manipulation;min-height:56px}}
+@media(max-width:700px){.wrap{padding:8px 6px!important;margin:0 auto!important;display:block!important}.mat{padding:8px 0 0!important;margin:0!important;min-height:0!important;overflow:visible!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}.scale-box{width:100%!important;max-width:712px!important;overflow:visible!important;overscroll-behavior:auto!important;touch-action:auto!important;margin:14px auto 0!important}.scale-box .device{left:92px!important;top:46px!important}.scale-box .cables{display:block!important;left:-92px!important;top:-10px!important;width:130px!important;height:430px!important;transform:none!important}.key{touch-action:manipulation;-webkit-tap-highlight-color:transparent}.keys{gap:8px}.left{width:322px}.printer{width:250px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style></head><body>
 <div class="aurora"></div>
@@ -486,7 +485,7 @@ const px=()=>state.powered?(backlight==='amber'?'#3a2c12':'#313a2c'):'#7d8a76';
 function put(str,x,y,sc,col){ctx.fillStyle=col;str=String(str||'').toLocaleUpperCase('ru-RU');for(let i=0;i<str.length;i++){const g=F[str[i]]||F['?'];for(let r=0;r<7;r++)for(let b=0;b<5;b++)if(g[r]&(16>>b))ctx.fillRect((x+i*6*sc+b*sc)*3,(y+r*sc)*3,3*sc-.7,3*sc-.7)}}
 function line(row,str,invert=false){str=String(str||'').slice(0,21);if(invert){ctx.fillStyle=px();ctx.fillRect(0,row*24,378,24)}put(str,0,row*8,1,invert?bg():px())}
 function draw(){const b=bg(),p=px();cv.style.background=b;ctx.fillStyle=b;ctx.fillRect(0,0,378,120);if(state.powered){const d=new Date();put(String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0'),0,0,1,p);ctx.fillStyle=p;ctx.fillRect(339,3,30,18);ctx.fillStyle=b;ctx.fillRect(342,6,24,12);ctx.fillStyle=p;ctx.fillRect(346,9,4,6);ctx.fillRect(354,9,4,6);ctx.fillRect(362,9,4,6);line(1,state.main||'КАССА ГОТОВА');line(2,state.sub||'');line(3,String(state.amount||'0,00').replace(/ BYN/g,''));line(4,String(state.mode||'КАССА').slice(0,21))}else{put('BelTAX',22,10,2,p);put('КСАТ-04',25,34,1,p)}}
-function resize(){const box=$('scaleBox'),dev=$('device');if(!box||!dev)return;const mobile=window.matchMedia('(max-width:700px)').matches;const s=mobile ? 0.78 : Math.min(1,box.clientWidth/620);dev.style.transform='scale('+s+')';box.style.height=((mobile?554:586)*s)+'px';box.style.width='100%';const h=Math.ceil(box.getBoundingClientRect().bottom+window.scrollY+14);send('resize',{height:h})}
+function resize(){const box=$('scaleBox'),dev=$('device');if(!box||!dev)return;const s=Math.min(1,box.clientWidth/712);dev.style.left='92px';dev.style.top='46px';dev.style.transform='scale('+s+')';box.style.height=(586*s)+'px';box.style.width='100%';const h=Math.ceil(box.getBoundingClientRect().bottom+window.scrollY+14);send('resize',{height:h})}
 const keyDefs=[['power','ВКЛ<br>ВЫКЛ','','red'],['menu','МЕНЮ','',''],['report','ОТЧЁТ','',''],['up','↑','','arrow'],['register','РЕГИСТР<br>ОПЛАТА','','ring'],['route','РЕЙС','КТ','fn'],['1','1','.,?!','num'],['2','2','АБВГ ABC','num'],['3','3','ДЕЁЖЗ DEF','num'],['baggage','БАГАЖ','С3 С4','ring'],['boarding','ПОСАДКА','*','fn'],['4','4','ИЙКЛ GHI','num'],['5','5','МНОП JKL','num'],['6','6','РСТУ MNO','num'],['discount','СКИДКА','С2 · 1/2','ring'],['alighting','ВЫСАДКА','−','fn'],['7','7','ФХЦЧ PQRS','num'],['8','8','ШЩЪЫ TUV','num'],['9','9','ЬЭЮЯ WXYZ','num'],['full','ПОЛНЫЙ','С1 +','ring'],['cancel','ОТМЕНА','','red'],['0','0','','num'],['decimal',',','...','num'],['change','СДАЧА','ПИ','fn'],['pay','ИТОГ','','total']];
 const keys=$('keys');
 keyDefs.forEach(([action,label,sub,cls])=>{const b=document.createElement('button');b.type='button';b.className='key '+cls;b.innerHTML=(cls==='num'?'<b>'+label+'</b>':'<span>'+label+'</span>')+(sub?'<i>'+sub+'</i>':'');b.setAttribute('aria-label',label.replace('<br>',' '));b.addEventListener('click',()=>{if(action==='power'){state.powered=!state.powered;state.main=state.powered?'ВВЕДИТЕ ПАРОЛЬ':'BelTAX КСАТ-04';state.sub=state.powered?'4 ЦИФРЫ':'НАЖМИТЕ ВКЛ';state.mode=state.powered?'ДОСТУП':'ВЫКЛ';state.amount='0,00';draw()}send('key',{action:/^[0-9]$/.test(action)?'digit':'action',value:action})});b.addEventListener('pointerdown',()=>b.classList.add('pressed'));b.addEventListener('pointerup',()=>b.classList.remove('pressed'));b.addEventListener('pointerleave',()=>b.classList.remove('pressed'));keys.appendChild(b)});
