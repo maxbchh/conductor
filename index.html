@@ -12,13 +12,13 @@
 <link rel="apple-touch-icon" href="./icons/conductor.svg">
 <title>Кондуктор — кассовая система</title>
 <link rel="stylesheet" href="./styles.css?v=route-cash-update-20261206">
-<link rel="stylesheet" href="./beta.css?v=cash-display-fix-20261208">
+<link rel="stylesheet" href="./beta.css?v=qwen-kiosk-20261212">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script src="https://unpkg.com/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
-<script defer src="./app.js?v=qr-scanner-tab-20261206"></script>
-<script defer src="./beta.js?v=discount-menu-display-fix-20261208"></script>
+<script defer src="./app.js?v=qwen-kiosk-bridge-20261212"></script>
+<script defer src="./beta.js?v=qwen-kiosk-bridge-20261212"></script>
 </head>
 <body>
 <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
@@ -113,40 +113,7 @@
 </section>
 
 <section id="view-qr-scanner" class="view"><div class="page-heading"><div><p class="eyebrow">QR-КАТАЛОГ</p><h1>Сканер QR-кодов</h1><p class="muted">Сканирование товара из каталога сайта QR</p></div></div><div class="glass panel" style="max-width:620px;margin:0 auto;text-align:center;padding:28px"><button id="openQrScannerTab" class="primary-btn" type="button">📷 Открыть сканер QR-кодов</button></div></section>
-<section id="view-cash-beta" class="view beta-view active">
- <div class="page-heading"><div><p class="eyebrow">КАССОВЫЙ АППАРАТ</p><h1>Касса</h1><p class="muted">Продажа билетов, оплата и печать чеков</p></div></div>
- <div class="beta-workspace">
-  <div class="beta-device-wrap">
-   <div class="beta-device" id="betaDevice">
-    <div class="beta-left">
-     <div class="beta-lcd"><div class="beta-lcd-glass">
-      <div class="beta-lcd-top"><span id="betaMode">00/00/00</span><span id="betaClock">00:00</span></div>
-      <div class="beta-lcd-main" id="betaDisplay">BelTAX КСАТ-04</div>
-      <div class="beta-lcd-bottom" id="betaSubDisplay">НАЖМИТЕ ВКЛ</div><div class="beta-lcd-amount" id="betaAmount">0,00</div>
-     </div></div>
-     <div class="beta-brand-plate"><b>BelTAX</b><span>КСАТ-04</span></div>
-     <div class="beta-keys" id="betaKeys">
-      <button class="bk red" data-action="power">ВКЛ<br>ВЫКЛ</button><button class="bk" data-action="menu">МЕНЮ</button><button class="bk" data-action="report">ОТЧЁТ</button><button class="bk arrow" data-action="up">↑</button><button class="bk round" data-action="register">РЕГИСТР<br>ОПЛАТА</button>
-      <button class="bk dark" data-action="route">РЕЙС</button><button class="bk num" data-digit="1">1<small>.,?!</small></button><button class="bk num" data-digit="2">2<small>АБВГ ABC</small></button><button class="bk num" data-digit="3">3<small>ДЕЁЖЗ DEF</small></button><button class="bk round" data-action="baggage">БАГАЖ<br>С3 С4</button>
-      <button class="bk dark" data-action="boarding">ПОСАДКА</button><button class="bk num" data-digit="4">4<small>ИЙКЛ GHI</small></button><button class="bk num" data-digit="5">5<small>МНОП JKL</small></button><button class="bk num" data-digit="6">6<small>РСТУ MNO</small></button><button class="bk round" data-action="discount">СКИДКА<br>С2 · 1/2</button>
-      <button class="bk dark" data-action="alighting">ВЫСАДКА</button><button class="bk num" data-digit="7">7<small>ФХЦЧ PQRS</small></button><button class="bk num" data-digit="8">8<small>ШЩЪЫ TUV</small></button><button class="bk num" data-digit="9">9<small>ЬЭЮЯ WXYZ</small></button><button class="bk round" data-action="full">ПОЛНЫЙ<br>С1 +</button>
-      <button class="bk red" data-action="cancel">ОТМЕНА</button><button class="bk num" data-digit="0">0</button><button class="bk num" data-action="decimal">,</button><button class="bk dark" data-action="change">СДАЧА<br>ПИ</button><button class="bk red round" data-action="pay">ИТОГ</button>
-     </div>
-    </div>
-    <div class="beta-printer">
-     <div class="beta-printer-top">КАССОВЫЙ АППАРАТ · ЧЕКОВАЯ ЛЕНТА</div>
-     <div class="beta-paper-window"><div class="beta-paper-roll" id="betaPaper"></div></div>
-     <div class="beta-paper-lip"></div><div class="beta-paper-slot"></div>
-     <button class="beta-tear" id="betaTear" type="button" disabled aria-label="Оторвать чек"></button>
-     <button class="beta-copy-stops" id="betaCopyStops" type="button" disabled>КОПИРОВАТЬ ЧЕК</button>
-    </div>
-   </div>
-   <div class="beta-device-caption">Клавиши: Enter — итог · Esc — отмена · R — рейс · B — посадка · V — высадка · M — меню · P — оплата · ← → — курсор · Insert — в начало</div>
-  </div>
- </div>
- </section>
-
-
+<section id="view-cash-beta" class="view beta-view active"><div class="beta-qwen-frame-wrap"><iframe id="beltaxFrame" title="BelTAX KSAT-04 — касса Кондуктора" src="./beltax.html?v=20261212-bridge" style="display:block;width:100%;height:1050px;border:0;border-radius:18px;background:#0b0e13" loading="eager" allow="clipboard-read; clipboard-write"></iframe></div></section>
 <section id="view-avtovokzal" class="view">
  <div class="page-heading"><div><p class="eyebrow">МАТРИЧНОЕ ТАБЛО · ТВЕРЬ</p><h1>Автовокзал</h1><p class="muted">Оригинальное табло и командная строка диспетчера</p></div></div>
  <div class="glass panel" style="padding:0;overflow:hidden">
