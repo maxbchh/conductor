@@ -316,11 +316,23 @@ footer{max-width:1400px;margin:0 auto;padding:0 20px 30px;color:#5d6a80;font-siz
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
 }
+</style><style>
+:root{--bg:#fff;--bg2:#fff;--surface:#fff;--surface2:#fff;--line:#fff;color-scheme:light}
+html,body{width:100%;min-height:100%;margin:0;background:#fff!important;color:#111;overflow-x:hidden;font-family:Arial,sans-serif}
+.aurora,.grain,.topbar,.side,.pile-zone,footer,.modal,.toasts{display:none!important}
+.wrap{display:block;width:100%;max-width:820px;margin:0 auto;padding:12px 12px 18px;}
+.mat{display:block;position:relative;margin:0 auto;padding:0 0 0 92px;overflow:visible;background:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;}
+.mat::before,.mat::after,.mat-title{display:none!important}
+.scale-box{width:calc(100% - 92px);max-width:620px;margin:0;position:relative;overflow:visible;height:540px}
+.device{top:0;left:0;transform-origin:top left;}
+.cables{display:block!important;left:-92px;top:-8px;}
+@media(max-width:700px){.wrap{padding:10px 6px}.mat{padding-left:78px}.scale-box{width:calc(100% - 78px)}.cables{left:-78px;transform:scale(.88);transform-origin:top left}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style></head><body>
 <div class="aurora"></div>
 <div class="grain"></div>
 
-<header class="topbar">
+<header class="topbar" hidden>
   <div class="brand"><b>БелТАКС</b><span>КСАТ-04 · кассовая система Кондуктор · облачная база</span></div>
   <div class="leds">
     <span class="led amber" id="ledPower"><i></i><em>Питание</em></span>
@@ -387,13 +399,13 @@ footer{max-width:1400px;margin:0 auto;padding:0 20px 30px;color:#5d6a80;font-siz
       </div>
     </div>
 
-    <div class="pile-zone">
+    <div class="pile-zone" hidden>
       <div class="pile-head"><h3>СТОПКА ЧЕКОВ</h3><span class="cnt" id="pileCnt">0</span><small>нажмите на чек, чтобы прочитать целиком</small></div>
       <div class="pile" id="pile"><div class="pile-empty">Пока нет чеков этой кассовой смены.</div></div>
     </div>
   </section>
 
-  <aside class="side">
+  <aside class="side" hidden>
     <div class="card green">
       <h3>СМЕНА И ВЫРУЧКА</h3>
       <div class="stat"><span class="l">Смена</span><span class="v b" id="stShift">—</span></div>
@@ -434,12 +446,12 @@ footer{max-width:1400px;margin:0 auto;padding:0 20px 30px;color:#5d6a80;font-siz
   </aside>
 </main>
 
-<footer>
+<footer hidden>
   <span>Учебный симулятор по образцу БелТАКС/КСАТ-04 · не является фискальным устройством.</span>
   <span>Маршруты и цены загружаются из облачной базы Кондуктора.</span>
 </footer>
 
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Просмотр чека">
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Просмотр чека">
   <div class="modal-box">
     <div class="modal-paper" id="modalPaper"></div>
     <div class="modal-actions">
@@ -450,7 +462,7 @@ footer{max-width:1400px;margin:0 auto;padding:0 20px 30px;color:#5d6a80;font-siz
   </div>
 </div>
 
-<div class="toasts" id="toasts"></div>
+<div class="toasts" id="toasts" hidden></div>
 <div class="sr" aria-live="polite" id="srStatus"></div>
 <noscript><p style="padding:80px 20px;text-align:center">Для работы симулятора нужен JavaScript.</p></noscript>
 
@@ -472,8 +484,8 @@ const bg=()=>state.powered?(backlight==='amber'?'#cf9d4b':'#a7b39a'):'#93a08b';
 const px=()=>state.powered?(backlight==='amber'?'#3a2c12':'#313a2c'):'#7d8a76';
 function put(str,x,y,sc,col){ctx.fillStyle=col;str=String(str||'').toLocaleUpperCase('ru-RU');for(let i=0;i<str.length;i++){const g=F[str[i]]||F['?'];for(let r=0;r<7;r++)for(let b=0;b<5;b++)if(g[r]&(16>>b))ctx.fillRect((x+i*6*sc+b*sc)*3,(y+r*sc)*3,3*sc-.7,3*sc-.7)}}
 function line(row,str,invert=false){str=String(str||'').slice(0,21);if(invert){ctx.fillStyle=px();ctx.fillRect(0,row*24,378,24)}put(str,0,row*8,1,invert?bg():px())}
-function draw(){const b=bg(),p=px();cv.style.background=b;ctx.fillStyle=b;ctx.fillRect(0,0,378,120);if(state.powered){for(let y=0;y<40;y++)for(let x=0;x<126;x++){ctx.fillStyle='rgba(0,0,0,.045)';ctx.fillRect(x*3,y*3,2,2)}const d=new Date();put(String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0'),0,0,1,p);ctx.fillStyle=p;ctx.fillRect(339,3,30,18);ctx.fillStyle=b;ctx.fillRect(342,6,24,12);ctx.fillStyle=p;ctx.fillRect(346,9,4,6);ctx.fillRect(354,9,4,6);ctx.fillRect(362,9,4,6);line(1,state.main||'КАССА ГОТОВА');line(2,state.sub||'');line(3,String(state.amount||'0,00').replace(/ BYN/g,''));line(4,String(state.mode||'КАССА').slice(0,21))}else{put('BelTAX',22,10,2,p);put('КСАТ-04',25,34,1,p)}}
-function resize(){const box=$('scaleBox'),dev=$('device');if(!box||!dev)return;const s=Math.min(1,box.clientWidth/620);dev.style.transform='scale('+s+')';box.style.height=(586*s)+'px';send('resize',{height:document.documentElement.scrollHeight+24})}
+function draw(){const b=bg(),p=px();cv.style.background=b;ctx.fillStyle=b;ctx.fillRect(0,0,378,120);if(state.powered){const d=new Date();put(String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0'),0,0,1,p);ctx.fillStyle=p;ctx.fillRect(339,3,30,18);ctx.fillStyle=b;ctx.fillRect(342,6,24,12);ctx.fillStyle=p;ctx.fillRect(346,9,4,6);ctx.fillRect(354,9,4,6);ctx.fillRect(362,9,4,6);line(1,state.main||'КАССА ГОТОВА');line(2,state.sub||'');line(3,String(state.amount||'0,00').replace(/ BYN/g,''));line(4,String(state.mode||'КАССА').slice(0,21))}else{put('BelTAX',22,10,2,p);put('КСАТ-04',25,34,1,p)}}
+function resize(){const box=$('scaleBox'),dev=$('device');if(!box||!dev)return;const s=Math.min(1,box.clientWidth/620);dev.style.transform='scale('+s+')';box.style.height=(540*s)+'px';send('resize',{height:document.documentElement.scrollHeight+24})}
 const keyDefs=[['power','ВКЛ<br>ВЫКЛ','','red'],['menu','МЕНЮ','',''],['report','ОТЧЁТ','',''],['up','↑','','arrow'],['register','РЕГИСТР<br>ОПЛАТА','','ring'],['route','РЕЙС','КТ','fn'],['1','1','.,?!','num'],['2','2','АБВГ ABC','num'],['3','3','ДЕЁЖЗ DEF','num'],['baggage','БАГАЖ','С3 С4','ring'],['boarding','ПОСАДКА','*','fn'],['4','4','ИЙКЛ GHI','num'],['5','5','МНОП JKL','num'],['6','6','РСТУ MNO','num'],['discount','СКИДКА','С2 · 1/2','ring'],['alighting','ВЫСАДКА','−','fn'],['7','7','ФХЦЧ PQRS','num'],['8','8','ШЩЪЫ TUV','num'],['9','9','ЬЭЮЯ WXYZ','num'],['full','ПОЛНЫЙ','С1 +','ring'],['cancel','ОТМЕНА','','red'],['0','0','','num'],['decimal',',','...','num'],['change','СДАЧА','ПИ','fn'],['pay','ИТОГ','','total']];
 const keys=$('keys');
 keyDefs.forEach(([action,label,sub,cls])=>{const b=document.createElement('button');b.type='button';b.className='key '+cls;b.innerHTML=(cls==='num'?'<b>'+label+'</b>':'<span>'+label+'</span>')+(sub?'<i>'+sub+'</i>':'');b.setAttribute('aria-label',label.replace('<br>',' '));b.addEventListener('click',()=>send('key',{action:/^[0-9]$/.test(action)?'digit':'action',value:action}));b.addEventListener('pointerdown',()=>b.classList.add('pressed'));b.addEventListener('pointerup',()=>b.classList.remove('pressed'));b.addEventListener('pointerleave',()=>b.classList.remove('pressed'));keys.appendChild(b)});
@@ -491,5 +503,5 @@ $('btnOpenTrip').onclick=()=>send('key',{action:'action',value:'route'});
 window.addEventListener('message',e=>{const d=e.data;if(!d||d.source!=='conductor-beta')return;if(d.type==='display'){state={...state,...d};draw()}else if(d.type==='print'){printReceipt(d.text)}else if(d.type==='stats'){renderStats(d)}else if(d.type==='toast'){toast(d.message)}});
 window.addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;let value=null,action='action';if(/^[0-9]$/.test(e.key)){value=e.key;action='digit'}else if(/^[a-zа-яё]$/i.test(e.key)){value=e.key;action='letter'}else{const map={Enter:'pay',Escape:'cancel',Backspace:'cancel',ArrowUp:'up',m:'menu',M:'menu',r:'route',R:'route',o:'report',O:'report',b:'boarding',B:'boarding',v:'alighting',V:'alighting',d:'discount',D:'discount',t:'full',T:'full',p:'register',P:'register',',':'decimal','.':'decimal'};value=map[e.key]||null}if(value){e.preventDefault();send('key',{action,value})}});
 function resizeAll(){resize();setTimeout(resize,150);setTimeout(resize,600)}
-window.addEventListener('resize',resizeAll);window.addEventListener('load',resizeAll);draw();renderPile();resizeAll();send('ready');
+window.addEventListener('resize',resizeAll,{passive:true});window.addEventListener('load',resizeAll,{once:true});draw();resizeAll();[0,120,500,1200].forEach(ms=>setTimeout(()=>{draw();resize();send('ready')},ms));
 })();</script></body></html>
