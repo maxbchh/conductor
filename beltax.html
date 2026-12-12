@@ -329,6 +329,11 @@ html,body{width:100%;height:auto!important;min-height:0!important;margin:0;backg
 @media(max-width:700px){html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!important}.wrap{padding:0!important;margin:0!important;width:100%!important;max-width:none!important}.mat{padding:0!important;margin:0!important;width:100%!important;min-height:0!important;overflow:visible!important}.scale-box{width:100%!important;max-width:712px!important;margin:0 auto!important;overflow:visible!important;overscroll-behavior:contain}.scale-box .device{left:92px!important;top:46px!important}.scale-box .cables{display:block!important;left:-92px!important;top:-10px!important}.key{touch-action:manipulation;-webkit-tap-highlight-color:transparent}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 /* Explicit transparent embed surface: the parent Conductor page supplies the background. */
+/* Hide the original amber-themed inner scrollbar in the embedded cash view. */
+html,body{scrollbar-width:none!important;scrollbar-color:transparent transparent!important}
+html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important;background:transparent!important}
+html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb,*::-webkit-scrollbar-thumb{background:transparent!important;border:0!important}
+
 html,html:root,body,main.wrap,.wrap,.mat{background:transparent!important;background-color:transparent!important;background-image:none!important}
 body{background:transparent!important}
 </style></head><body>
