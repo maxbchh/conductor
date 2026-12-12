@@ -159,9 +159,9 @@ body{
 .key i{font:700 6.3px 'Inter';font-style:normal;color:#4c4d50;letter-spacing:.2px;line-height:1.15;text-align:center}
 .key.fn i{color:#c22a1e}
 .key:hover{filter:brightness(1.05)}
-.key:active,.key.pressed{transform:translateY(3px);box-shadow:0 1px 0 #94918a,0 2px 4px rgba(0,0,0,.4),inset 0 1px 0 #fff;filter:brightness(.96)}
+.key:active,.key.pressed{transform:none;box-shadow:0 1px 0 #94918a,0 2px 4px rgba(0,0,0,.4),inset 0 1px 0 #fff;filter:brightness(.96)}
 .key.red{background:linear-gradient(180deg,#ef4a37,#c0271b);color:#fff;box-shadow:0 4px 0 #7c150d,0 6px 8px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.4)}
-.key.red:active,.key.red.pressed{box-shadow:0 1px 0 #7c150d,0 2px 4px rgba(0,0,0,.4)}
+.key.red:active,.key.red.pressed{transform:none;box-shadow:0 1px 0 #7c150d,0 2px 4px rgba(0,0,0,.4)}
 .key.red i{color:#ffd9d3}
 .key.arrow b{font-size:20px}
 .key.ring{color:#c22a1e;font-size:8.6px;line-height:1.25}
@@ -484,7 +484,7 @@ const bg=()=>state.powered?(backlight==='amber'?'#cf9d4b':'#a7b39a'):'#93a08b';
 const px=()=>state.powered?(backlight==='amber'?'#3a2c12':'#313a2c'):'#7d8a76';
 function put(str,x,y,sc,col){ctx.fillStyle=col;str=String(str||'').toLocaleUpperCase('ru-RU');for(let i=0;i<str.length;i++){const g=F[str[i]]||F['?'];for(let r=0;r<7;r++)for(let b=0;b<5;b++)if(g[r]&(16>>b))ctx.fillRect((x+i*6*sc+b*sc)*3,(y+r*sc)*3,3*sc-.7,3*sc-.7)}}
 function line(row,str,invert=false){str=String(str||'').slice(0,21);if(invert){ctx.fillStyle=px();ctx.fillRect(0,row*24,378,24)}put(str,0,row*8,1,invert?bg():px())}
-function draw(){const b=bg(),p=px();cv.style.background=b;ctx.fillStyle=b;ctx.fillRect(0,0,378,120);if(state.powered){const d=new Date();put(String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0'),0,0,1,p);ctx.fillStyle=p;ctx.fillRect(339,3,30,18);ctx.fillStyle=b;ctx.fillRect(342,6,24,12);ctx.fillStyle=p;ctx.fillRect(346,9,4,6);ctx.fillRect(354,9,4,6);ctx.fillRect(362,9,4,6);line(1,state.main||'КАССА ГОТОВА');line(2,state.sub||'');line(3,String(state.amount||'0,00').replace(/ BYN/g,''));line(4,String(state.mode||'КАССА').slice(0,21))}else{put('BelTAX',22,10,2,p);put('КСАТ-04',25,34,1,p)}}
+function draw(){const b=bg(),p=px();cv.style.background=b;ctx.fillStyle=b;ctx.fillRect(0,0,378,120);if(state.powered){const d=new Date();put(String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0'),0,0,1,p);ctx.fillStyle=p;ctx.fillRect(339,3,30,18);ctx.fillStyle=b;ctx.fillRect(342,6,24,12);ctx.fillStyle=p;ctx.fillRect(346,9,4,6);ctx.fillRect(354,9,4,6);ctx.fillRect(362,9,4,6);line(1,state.main||'КАССА ГОТОВА');line(2,state.sub||'');const amount=String(state.amount||'0,00').replace(/ BYN/g,'').slice(0,10);put(amount,Math.max(0,126-amount.length*12),24,2,p);line(4,String(state.mode||'КАССА').slice(0,21))}else{put('BelTAX',22,10,2,p);put('КСАТ-04',25,34,1,p)}}
 function resize(){const box=$('scaleBox'),dev=$('device');if(!box||!dev)return;const s=Math.min(1,box.clientWidth/712);dev.style.left='92px';dev.style.top='46px';dev.style.transform='scale('+s+')';box.style.height=(586*s)+'px';box.style.width='100%';const h=Math.ceil(box.getBoundingClientRect().bottom+window.scrollY+14);send('resize',{height:h})}
 const keyDefs=[['power','ВКЛ<br>ВЫКЛ','','red'],['menu','МЕНЮ','',''],['report','ОТЧЁТ','',''],['up','↑','','arrow'],['register','РЕГИСТР<br>ОПЛАТА','','ring'],['route','РЕЙС','КТ','fn'],['1','1','.,?!','num'],['2','2','АБВГ ABC','num'],['3','3','ДЕЁЖЗ DEF','num'],['baggage','БАГАЖ','С3 С4','ring'],['boarding','ПОСАДКА','*','fn'],['4','4','ИЙКЛ GHI','num'],['5','5','МНОП JKL','num'],['6','6','РСТУ MNO','num'],['discount','СКИДКА','С2 · 1/2','ring'],['alighting','ВЫСАДКА','−','fn'],['7','7','ФХЦЧ PQRS','num'],['8','8','ШЩЪЫ TUV','num'],['9','9','ЬЭЮЯ WXYZ','num'],['full','ПОЛНЫЙ','С1 +','ring'],['cancel','ОТМЕНА','','red'],['0','0','','num'],['decimal',',','...','num'],['change','СДАЧА','ПИ','fn'],['pay','ИТОГ','','total']];
 const keys=$('keys');
