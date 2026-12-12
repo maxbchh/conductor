@@ -357,7 +357,7 @@ footer{max-width:1400px;margin:0 auto;padding:0 20px 30px;color:#5d6a80;font-siz
         <div class="gps" aria-hidden="true">
           <div class="vents"></div><div class="vents r"></div>
           <span class="tag">СКНО</span>
-          <span class="label">GPS · GSM · зав.№ 000016915</span>
+          <span class="label">GPS · GSM · КОНДУКТОР</span>
           <span class="screw"></span><span class="gled"></span>
         </div>
 
@@ -489,7 +489,7 @@ $('btnLight').onclick=()=>{backlight=backlight==='amber'?'green':'amber';documen
 $('btnReset').onclick=()=>send('key',{action:'action',value:'cancel'});
 $('btnOpenTrip').onclick=()=>send('key',{action:'action',value:'route'});
 window.addEventListener('message',e=>{const d=e.data;if(!d||d.source!=='conductor-beta')return;if(d.type==='display'){state={...state,...d};draw()}else if(d.type==='print'){printReceipt(d.text)}else if(d.type==='stats'){renderStats(d)}else if(d.type==='toast'){toast(d.message)}});
-window.addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;let value=null,action='action';if(/^[0-9]$/.test(e.key)){value=e.key;action='digit'}else{const map={Enter:'pay',Escape:'cancel',Backspace:'cancel',ArrowUp:'up',m:'menu',M:'menu',r:'route',R:'route',o:'report',O:'report',b:'boarding',B:'boarding',v:'alighting',V:'alighting',d:'discount',D:'discount',t:'full',T:'full',p:'register',P:'register',',':'decimal','.':'decimal'};value=map[e.key]||null}if(value){e.preventDefault();send('key',{action,value})}});
+window.addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;let value=null,action='action';if(/^[0-9]$/.test(e.key)){value=e.key;action='digit'}else if(/^[a-zа-яё]$/i.test(e.key)){value=e.key;action='letter'}else{const map={Enter:'pay',Escape:'cancel',Backspace:'cancel',ArrowUp:'up',m:'menu',M:'menu',r:'route',R:'route',o:'report',O:'report',b:'boarding',B:'boarding',v:'alighting',V:'alighting',d:'discount',D:'discount',t:'full',T:'full',p:'register',P:'register',',':'decimal','.':'decimal'};value=map[e.key]||null}if(value){e.preventDefault();send('key',{action,value})}});
 function resizeAll(){resize();setTimeout(resize,150);setTimeout(resize,600)}
 window.addEventListener('resize',resizeAll);window.addEventListener('load',resizeAll);draw();renderPile();resizeAll();send('ready');
 })();</script></body></html>
