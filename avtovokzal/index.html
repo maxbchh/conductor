@@ -1238,6 +1238,24 @@ body.fs .board-scroll,#fsRoot:fullscreen .board-scroll{
 html,body{min-height:100%;height:100%}
 main{padding:82px 12px 12px;gap:10px}
 @media(max-width:700px){main{padding:112px 8px 10px;gap:8px}}
+
+/* Clean white presentation: only the matrix board and dispatcher command line. */
+:root{color-scheme:light;--bg0:#fff;--bg1:#fff;--panel:#fff;--panel2:#fff;--panel3:#fff;--line:#e5e5e5;--ink:#111;--mut:#666;--mut2:#777}
+html,body{background:#fff!important;background-image:none!important;color:#111!important;overflow-x:hidden}
+.grain,.drift,#top,.wires,.rail,.caption,.legend,.term-head,.term-out,.term-syntax,.term-ac{display:none!important}
+main{width:100%;max-width:none;margin:0!important;padding:14px!important;display:flex;flex-direction:column;gap:12px}
+.stage{margin:0 auto!important;width:100%;max-width:1500px;padding:0!important;background:#fff!important;border:0!important;box-shadow:none!important}
+.bezel{border:0!important;border-radius:0!important;padding:0!important;background:#fff!important;box-shadow:none!important}
+.bezel .plate{display:none!important}
+.board-scroll{background:#fff!important;border:0!important;box-shadow:none!important;overflow:auto!important}
+.board-wrap{margin:0 auto!important}
+.term{width:100%;max-width:1500px;margin:0 auto!important;padding:0!important;background:#fff!important;border:0!important;box-shadow:none!important}
+.term-in{display:flex!important;gap:8px;padding:10px!important;border:1px solid #d5d5d5!important;border-radius:8px!important;background:#fff!important}
+.term-in input{background:#fff!important;color:#111!important;border:0!important;min-width:0}
+.term-in .prompt{color:#333!important}
+.term-in .btn{background:#eee!important;color:#111!important;border:1px solid #ccc!important}
+#fsExit{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
