@@ -210,10 +210,12 @@ function renderHistory(){
  const rows=[...db.shifts].sort((a,b)=>new Date(b.started_at)-new Date(a.started_at)).slice(0,20);
  $('shiftHistory').innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>Маршрут</th><th>Состав</th><th>Игровое время</th><th>Статус</th><th>Начало</th></tr></thead><tbody>'+rows.map(s=>{const r=db.routes.find(x=>x.id===s.route_id),v=db.vehicles.find(x=>x.id===s.vehicle_id);return '<tr><td>'+esc(r?.name||'—')+'</td><td>'+esc(v?.number||(s.vehicle_label||'—'))+'</td><td>'+esc(s.game_time||'—')+'</td><td><span class="status-tag '+(s.status==='open'?'active':'')+'">'+(s.status==='open'?'Открыт':'Завершён')+'</span></td><td>'+new Date(s.started_at).toLocaleString('ru-RU')+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty-state">Рейсов пока нет</div>';
 }
-function renderTicket(t){if(!t)return;lastTicket=t;renderLatestTicket(t);const universal=t.route_name==='Универсальный талон',custom=t.route_name==='Талон по своей цене';$('ticketPreview').innerHTML='<b>'+(universal?'УНИВЕРСАЛЬНЫЙ ТАЛОН № ':custom?'ТАЛОН № ':'БИЛЕТ № ')+esc(t.ticket_number)+'</b>'+(universal?'<span>Действителен для поездки</span>':custom?'<span>Талон по установленной стоимости</span>':'<span>От: '+esc(t.from_stop)+'</span><span>До: '+esc(t.to_stop)+'</span>')+'<strong>'+money(t.amount)+'</strong>'}
+function isReceiptSale(t){return !!t&&(String(t.route_name||'').startsWith('Быстрый талон ')||t.route_name==='Талон по своей цене')}
+function renderTicket(t){if(!t)return;lastTicket=t;renderLatestTicket(t);if(isReceiptSale(t)){$('ticketPreview').innerHTML='<b>ОПЛАЧЕНО · ЧЕК № '+esc(t.ticket_number)+'</b>';return}const universal=t.route_name==='Универсальный талон',custom=t.route_name==='Талон по своей цене';$('ticketPreview').innerHTML='<b>'+(universal?'УНИВЕРСАЛЬНЫЙ ТАЛОН № ':custom?'ТАЛОН № ':'БИЛЕТ № ')+esc(t.ticket_number)+'</b>'+(universal?'<span>Действителен для поездки</span>':custom?'<span>Талон по установленной стоимости</span>':'<span>От: '+esc(t.from_stop)+'</span><span>До: '+esc(t.to_stop)+'</span>')+'<strong>'+money(t.amount)+'</strong>'}
 function centerTicketText(value,width=30){const s=String(value||'');return s.length>=width?s:' '.repeat(Math.floor((width-s.length)/2))+s}
 function latestTicketCopyText(t=lastTicket){
  if(!t)return '';
+ if(isReceiptSale(t)){const d=new Date(t.issued_at||Date.now()),date=d.toLocaleDateString('ru-RU'),time=d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'});return ['ОПЛАЧЕНО','ЧЕК № '+t.ticket_number,'ДАТА: '+date,'ВРЕМЯ: '+time].join('\\n')}
  const universal=t.route_name==='Универсальный талон',custom=t.route_name==='Талон по своей цене';
  const title=universal?'УНИВЕРСАЛЬНЫЙ ТАЛОН':custom?'ТАЛОН':'БИЛЕТ';
  const org='КОНДУКТОР';
@@ -307,10 +309,10 @@ async function completeSale(x,method,received,cardId){
   }else{
    const q=await client.from('conductor_tickets').insert(rows).select('*');if(q.error)throw q.error;data=q.data;
   }
-  db.tickets.push(...data);lastTickets=data;renderTicket(data[data.length-1]);  try{const receiptText=latestTicketCopyText(data[data.length-1]);if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(receiptText);else{const field=document.createElement('textarea');field.value=receiptText;field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();document.execCommand('copy');field.remove()}}catch(copyError){console.warn('Автокопирование чека недоступно:',copyError)}
-  window.dispatchEvent(new CustomEvent('conductor:ticket-issued',{detail:{ticket:data[data.length-1],text:latestTicketCopyText(data[data.length-1])}}));
+  db.tickets.push(...data);lastTickets=data;renderTicket((betaMode&&isReceiptSale(data[0]))?data[0]:data[data.length-1]);  try{const receiptText=latestTicketCopyText(data[data.length-1]);if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(receiptText);else{const field=document.createElement('textarea');field.value=receiptText;field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();document.execCommand('copy');field.remove()}}catch(copyError){console.warn('Автокопирование чека недоступно:',copyError)}
+  const receiptRecord=(betaMode&&isReceiptSale(data[0]))?data[0]:data[data.length-1];window.dispatchEvent(new CustomEvent('conductor:ticket-issued',{detail:{ticket:receiptRecord,text:latestTicketCopyText(receiptRecord)}}));
 if(betaMode){window.__betaPaymentActive=false;betaPaymentTicket=null}else closeModal();renderStats();if($('view-database')?.classList.contains('active')&&$('db-tickets')?.classList.contains('active'))renderTickets();if(method==='card')renderCards();
-  toast(method==='card'?'Оплата прошла · билет № '+data[0].ticket_number:'Оплата принята · билет № '+data[0].ticket_number,'success');
+  toast(betaMode&&isReceiptSale(data[0])?'Оплачено · чек № '+data[0].ticket_number:method==='card'?'Оплата прошла · билет № '+data[0].ticket_number:'Оплата принята · билет № '+data[0].ticket_number,'success');
  }catch(e){console.error(e);button.disabled=false;button.textContent=betaMode?(method==='cash'?'НАЛИЧНЫЕ':'КАРТА'):(method==='cash'?'Наличными':'Оплатить картой');toast('Оплата не прошла: '+(e.message||'ошибка базы'),'error');if(betaMode)window.dispatchEvent(new CustomEvent('conductor:ticket-payment-error',{detail:{message:e.message||'Ошибка оплаты'}}));return false}
  return true;
 }
