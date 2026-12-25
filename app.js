@@ -215,7 +215,7 @@ function renderTicket(t){if(!t)return;lastTicket=t;renderLatestTicket(t);if(isRe
 function centerTicketText(value,width=30){const s=String(value||'');return s.length>=width?s:' '.repeat(Math.floor((width-s.length)/2))+s}
 function latestTicketCopyText(t=lastTicket){
  if(!t)return '';
- if(isReceiptSale(t)){const d=new Date(t.issued_at||Date.now()),date=d.toLocaleDateString('ru-RU'),time=d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'});return ['ОПЛАЧЕНО','ЧЕК № '+t.ticket_number,'ДАТА: '+date,'ВРЕМЯ: '+time].join('\\n')}
+ if(isReceiptSale(t)){const d=new Date(t.issued_at||Date.now()),date=d.toLocaleDateString('ru-RU'),time=d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'});return ['ОПЛАЧЕНО','ЧЕК № '+t.ticket_number,'ДАТА: '+date,'ВРЕМЯ: '+time].join('\n')}
  const universal=t.route_name==='Универсальный талон',custom=t.route_name==='Талон по своей цене';
  const title=universal?'УНИВЕРСАЛЬНЫЙ ТАЛОН':custom?'ТАЛОН':'БИЛЕТ';
  const org='КОНДУКТОР';
